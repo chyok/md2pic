@@ -59,17 +59,7 @@ test.describe('pasting', () => {
 
   test('pasting inside the editor is left to the browser', async ({ page }) => {
     await openApp(page);
-    const intercepted = await page.locator('#source').evaluate((textarea) => {
-      const data = new DataTransfer();
-      data.setData('text/plain', '# Ignored');
-      const event = new ClipboardEvent('paste', {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-      });
-      textarea.dispatchEvent(event);
-      return event.defaultPrevented;
-    });
+    const intercepted = await pasteMarkdown(page, '# Ignored', 'editor');
     expect(intercepted).toBe(false);
     await expect(page.locator('#capture h1')).toHaveText('Welcome to md2pic');
   });

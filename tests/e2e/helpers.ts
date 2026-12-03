@@ -27,19 +27,30 @@ export const test = base.extend<{ pageErrors: string[] }>({
 
 export { expect };
 
-/** Fires a paste event outside the editor, like pressing Ctrl/Cmd+V on the page. */
-export async function pasteMarkdown(page: Page, markdown: string): Promise<boolean> {
-  return page.evaluate((text) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', text);
-    const event = new ClipboardEvent('paste', {
-      clipboardData: data,
-      bubbles: true,
-      cancelable: true,
-    });
-    document.body.dispatchEvent(event);
-    return event.defaultPrevented;
-  }, markdown);
+/**
+ * Fires a paste event carrying `markdown` at `target` (the page body by default), like pressing
+ * Ctrl/Cmd+V. Returns whether the app took over the paste.
+ *
+ * `clipboardData` is attached directly because Firefox ignores it in the `ClipboardEvent`
+ * constructor for synthetic events.
+ */
+export async function pasteMarkdown(
+  page: Page,
+  markdown: string,
+  target: 'body' | 'editor' = 'body',
+): Promise<boolean> {
+  return page.evaluate(
+    ([text, where]) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', text);
+      const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clipboardData', { value: data });
+      const element = where === 'editor' ? document.getElementById('source') : document.body;
+      element?.dispatchEvent(event);
+      return event.defaultPrevented;
+    },
+    [markdown, target] as const,
+  );
 }
 
 /** Opens the app and waits for the first render. */
