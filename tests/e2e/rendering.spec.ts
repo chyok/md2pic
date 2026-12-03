@@ -103,6 +103,41 @@ test('every math delimiter style renders with KaTeX', async ({ page }) => {
   expect(leftovers).toContain('$5 and $10');
 });
 
+test('<br> starts a new line inside a table cell', async ({ page }) => {
+  await openApp(page, { example: false });
+  await pasteMarkdown(page, '| Step | Detail |\n| --- | --- |\n| 1 | first line<br>second line |');
+  const cell = page.locator('#capture td').nth(1);
+  await expect(cell.locator('br')).toHaveCount(1);
+  await expect(cell).not.toContainText('<br>');
+  const lineHeight = await cell.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight));
+  expect((await cell.boundingBox())?.height ?? 0).toBeGreaterThan(lineHeight * 1.8);
+});
+
+test('a formula wider than the page is scaled down to fit', async ({ page }) => {
+  await openApp(page, { example: false });
+  const terms = Array.from({ length: 12 }, (_, index) => `a_{${index}} x^{${index}}`).join(' + ');
+  await pasteMarkdown(page, `$$\nf(x) = ${terms}\n$$`);
+  const display = page.locator('#capture .katex-display');
+  await expect(display).toHaveCount(1);
+  await expect
+    .poll(() => display.evaluate((node) => node.scrollWidth - node.clientWidth))
+    .toBeLessThanOrEqual(1);
+  const fontSize = await display
+    .locator(':scope > .katex')
+    .evaluate((node) => (node as HTMLElement).style.fontSize);
+  expect(parseFloat(fontSize)).toBeLessThan(1.21);
+});
+
+test('remote images show a placeholder until clicked', async ({ page }) => {
+  await openApp(page, { example: false });
+  await pasteMarkdown(page, '![Architecture](https://images.example.com/diagram.png)');
+  const placeholder = page.locator('#capture .image-placeholder');
+  await expect(placeholder).toContainText('Architecture');
+  await expect(placeholder).toContainText('images.example.com');
+  await expect(placeholder).toContainText('Click to load');
+  await expect(page.locator('#capture img')).toHaveCount(0);
+});
+
 test('CJK text and emoji keep their characters', async ({ page }) => {
   await openApp(page);
   await pasteMarkdown(page, readFixture('cjk-emoji'));

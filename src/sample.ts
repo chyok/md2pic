@@ -1,4 +1,4 @@
-/** Markdown shown on first load so the preview demonstrates what the output looks like. */
+/** Markdown loaded by "Show an example" to demonstrate what the output looks like. */
 export const SAMPLE_MARKDOWN = `# Welcome to md2pic
 
 Paste any Markdown, then copy the rendered page as **one long image**. Everything runs in your browser: no uploads, no tracking, works offline.
@@ -9,7 +9,7 @@ Paste any Markdown, then copy the rendered page as **one long image**. Everythin
 2. Press **Ctrl/Cmd + V** anywhere on this page.
 3. Press **Ctrl/Cmd + Enter** to copy the image, then paste it into your chat.
 
-> Tip: edit the source on the left to fix a typo before you export.
+> Tip: edit the source to fix a typo before you export.
 
 ## What gets rendered
 

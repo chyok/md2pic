@@ -7,7 +7,8 @@
 Paste Markdown, get one long image on your clipboard.
 
 md2pic is a static web page that renders Markdown the way GitHub does and copies the result as a
-single PNG, ready to paste into WeChat, Slack, email or a document. It runs entirely in your
+single PNG, ready to paste into WeChat, Slack, email or a document. On phones it hands the image
+straight to the system share sheet. It runs entirely in your
 browser: nothing is uploaded, nothing is tracked, and once the page is open it keeps working
 without a network.
 
@@ -29,20 +30,32 @@ into three steps:
 
 Bookmark the page so it is always one click away.
 
+On a phone, paste into the editor (or tap **Paste**), check the result on the **Preview** tab,
+and tap **Share image** to send it to a chat app or save it to your photos.
+
 ## Features
 
-- **Paste anywhere.** No need to click into a text box first. The source also appears in an
-  editor, so you can fix a typo before exporting.
+- **Paste anywhere.** No need to click into a text box first: a paste replaces the current text.
+  **Paste** and **Paste & copy** read the clipboard with one click, and **Clear** starts over.
+  The source also appears in an editor, so you can fix a typo before exporting.
+- **Your clipboard, your call.** Pasting only renders. Turn on **Options → Copy the image
+  automatically after pasting** to copy in the same step; the choice is remembered.
 - **The whole answer, however long.** The image is rendered from the page, not the screen, so
-  nothing gets cut off.
+  nothing gets cut off. Content too long for one sharp image can be split into several, breaking
+  between sections, and each image can be copied, shared or saved on its own.
+- **Built for phones too.** The editor comes first, the preview is scaled to fit the screen, and
+  the exported image keeps its full size. Where the browser supports it, **Share image** opens
+  the system share sheet.
 - **What assistants actually write:** headings, nested lists, GitHub tables, task lists, block
   quotes, syntax-highlighted code, and math in every common notation (`$…$`, `$$…$$`, `\(…\)`,
   `\[…\]`).
-- **Made for images.** Long code lines and wide tables wrap instead of being clipped, and the
+- **Made for images.** Long code lines and wide tables wrap, and wide formulas shrink to fit
+  instead of being clipped. `<br>` starts a new line, including inside table cells. The
   background is always opaque, so the image stays readable in dark-mode chats.
 - **Sharp output.** Exports at 2x for high-density screens.
 - **Private by design.** No server, no analytics, no CDN. Every dependency, including the math
-  fonts, is bundled with the page.
+  fonts, is bundled with the page. Images linked from the Markdown are shown as placeholders
+  until you click one, so pasting never contacts a third-party server.
 
 ### Keyboard shortcuts
 
@@ -56,12 +69,13 @@ Bookmark the page so it is always one click away.
 
 The latest Chrome, Edge, Firefox and Safari are supported.
 
-- If the browser refuses to put an image on the clipboard, md2pic downloads the PNG instead and
-  tells you why.
+- If the browser refuses to put an image on the clipboard, md2pic opens the share sheet on
+  phones, or downloads the PNG on desktops, and tells you why.
 - Browsers limit how large an image can be. Safari, and every browser on iOS, caps it at about
-  16.7 million pixels, which is roughly 5,800 px of content at 2x. Longer content is exported at a
-  lower resolution automatically, and you are told when that happens. Chrome and Edge export about
-  16,000 px of content at full resolution.
+  16.7 million pixels, which is roughly 5,800 px of content at 2x. Chrome and Edge export about
+  16,000 px of content at full resolution. Longer content is exported as one image at a lower
+  resolution, or split into several full-resolution images with **Split into images**.
+- Remote images load only if their server allows it. One that fails is shown as a labelled box.
 
 ## Host your own copy
 
@@ -104,12 +118,14 @@ npm run dev
 ### Tests
 
 Unit tests (`tests/unit/`) cover the pure logic: math delimiter conversion, Markdown rendering
-and sanitizing, export scale limits, clipboard handling and table fitting.
+and sanitizing, export scale limits, page splitting, clipboard and share handling, saved
+settings, and table and formula fitting.
 
 End-to-end tests (`tests/e2e/`) drive the built site in Chromium, Firefox and WebKit. They paste
 the sample documents in `tests/fixtures/`, export real PNGs and check their size and pixels, and
-cover keyboard shortcuts, clipboard fallbacks, the long-content limits, layout overflow, offline
-use, and that the page never sends a request to another origin. Install the browsers once before
+cover the Paste, Clear and Options controls, keyboard shortcuts, clipboard and share-sheet
+fallbacks, the long-content limits and splitting, the phone layout, layout overflow, offline use,
+and that the page never sends a request to another origin unless you load a remote image. Install the browsers once before
 the first run:
 
 ```bash
@@ -123,7 +139,7 @@ stored per platform and CI skips them.
 ### How it works
 
 1. A `paste` listener on the document reads `text/plain` from the clipboard event, which needs
-   no permission prompt.
+   no permission prompt. The **Paste** buttons use the asynchronous Clipboard API instead.
 2. `\(…\)` and `\[…\]` are rewritten to `$…$` and `$$…$$`, skipping code, so the KaTeX plugin
    can render them.
 3. [markdown-it](https://github.com/markdown-it/markdown-it) renders the Markdown with raw HTML
@@ -132,19 +148,26 @@ stored per platform and CI skips them.
 4. On export, [modern-screenshot](https://github.com/qq15725/modern-screenshot) draws the preview
    into a canvas at the highest scale the browser allows.
 5. The PNG is written to the clipboard from inside the click handler, passing the image as a
-   pending promise, which is what Safari requires.
+   pending promise, which is what Safari requires. On phones the image is prepared in the
+   background, so the share sheet opens within the tap, as the Web Share API requires.
+6. To split, the top-level blocks are measured and grouped into pages that fit the canvas limit,
+   preferring breaks before headings. Each page is copied into an off-screen container and
+   exported on its own.
 
 ### Project structure
 
 ```text
 src/
-├─ main.ts         # Wires up the page: paste, editor, buttons, shortcuts
-├─ render.ts       # Markdown to HTML (markdown-it, KaTeX, task lists)
+├─ main.ts         # Wires up the page: paste, editor, buttons, shortcuts, views
+├─ render.ts       # Markdown to HTML (markdown-it, KaTeX, task lists, image placeholders)
 ├─ math.ts         # \( \) and \[ \] delimiter conversion
 ├─ highlight.ts    # highlight.js with the bundled languages
-├─ layout.ts       # Fits wide tables into the image width
+├─ layout.ts       # Fits wide tables and formulas into the image width
 ├─ capture.ts      # Canvas limits, export scale, PNG rendering
-├─ clipboard.ts    # Clipboard write, download fallback, file names
+├─ pages.ts        # Splitting long content into several images
+├─ clipboard.ts    # Clipboard read and write, download fallback, file names
+├─ share.ts        # System share sheet (Web Share API)
+├─ settings.ts     # Options remembered in local storage
 ├─ paste.ts        # Reading Markdown from paste events
 └─ styles/         # Page layout and the exported image's theme
 tests/
@@ -157,8 +180,7 @@ tests/
 
 - Dark and sepia themes, adjustable width, scale and padding
 - Rich-text paste: convert HTML selections back to Markdown
-- Placeholders for images that cannot be loaded
-- Splitting very long content into several images
+- Drafts saved between visits, and opening `.md` files by drag and drop
 - Installable, fully offline PWA
 - Mermaid diagrams
 

@@ -119,6 +119,40 @@ test.describe('copy to clipboard', () => {
     await expect(page.locator('#source')).toHaveValue('# Shortcut');
     expect((await readClipboardImage(page))?.width).toBe(1440);
   });
+  test('automatic copy, when turned on, copies right after a paste', async ({ page }) => {
+    await openApp(page, { example: false });
+    await page.getByText('Options').click();
+    await page.getByLabel('Copy the image automatically after pasting').check();
+    await page.locator('.empty-title').click();
+
+    await pasteMarkdown(page, '# Auto copied');
+    await expect(page.locator('#copy .button-label')).toHaveText('Copied ✓');
+    expect((await readClipboardImage(page))?.width).toBe(1440);
+  });
+
+  test('pasting does not touch the clipboard by default', async ({ page }) => {
+    await openApp(page, { example: false });
+    await page.evaluate(() => navigator.clipboard.writeText('kept'));
+    await pasteMarkdown(page, '# Not copied');
+    await expect(page.locator('#capture h1')).toHaveText('Not copied');
+    await expect(page.locator('#copy .button-label')).toHaveText('Copy image');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('kept');
+  });
+
+  test('Paste & copy turns the clipboard text into an image', async ({ page }) => {
+    await openApp(page);
+    await page.evaluate(() => navigator.clipboard.writeText('# From the clipboard\n\nText'));
+    await page.getByRole('button', { name: 'Paste & copy' }).click();
+
+    await expect(page.locator('#capture h1')).toHaveText('From the clipboard');
+    await expect(page.locator('#copy .button-label')).toHaveText('Copied ✓');
+    const height = await captureHeight(page);
+    expect(await readClipboardImage(page)).toEqual({
+      width: 1440,
+      height: Math.floor(height * 2),
+      alpha: 255,
+    });
+  });
 });
 
 test.describe('clipboard fallback', () => {
@@ -203,8 +237,15 @@ test.describe('long content', () => {
       downloaded = true;
     });
     await page.getByRole('button', { name: /Download PNG/ }).click();
-    await expect(page.locator('#toast')).toContainText('too long for one image');
+    await expect(page.locator('#toast-text')).toHaveText(
+      'This content is too long for one image in this browser.',
+    );
     await expect(page.locator('#toast')).toHaveAttribute('data-tone', 'error');
     expect(downloaded).toBe(false);
+
+    await page.locator('#toast-action').click();
+    await expect(page.getByRole('dialog').locator('.page-item').first()).toBeVisible({
+      timeout: 90_000,
+    });
   });
 });

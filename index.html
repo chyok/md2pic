@@ -2,56 +2,170 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
       content="Paste Markdown and copy it as one long image. Free, private, runs entirely in your browser."
     />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f6f8fa" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>md2pic: Markdown to long image</title>
   </head>
-  <body>
+  <body data-view="edit" class="is-empty">
     <header class="toolbar">
       <div class="brand">
         <img class="brand-logo" src="./favicon.svg" alt="" width="24" height="24" />
         <span class="brand-name">md2pic</span>
         <span class="brand-tagline">Markdown to long image, in your browser</span>
       </div>
+
       <div class="actions">
-        <button id="toggle-source" class="button button-ghost" type="button" aria-pressed="true">
-          Hide source
-        </button>
-        <button id="download" class="button" type="button">
-          Download PNG <kbd data-shortcut="S"></kbd>
-        </button>
-        <button id="copy" class="button button-primary" type="button">
-          <span class="button-label">Copy image</span> <kbd data-shortcut="Enter"></kbd>
-        </button>
+        <div class="action-group" role="group" aria-label="Input">
+          <button
+            class="button"
+            type="button"
+            data-action="paste"
+            title="Replace the text with the clipboard"
+          >
+            Paste
+          </button>
+          <button
+            class="button wide-only"
+            type="button"
+            data-action="paste-copy"
+            title="Replace the text with the clipboard and copy the image"
+          >
+            Paste &amp; copy
+          </button>
+          <button
+            class="button button-ghost"
+            type="button"
+            data-action="clear"
+            title="Clear the text"
+          >
+            Clear
+          </button>
+        </div>
+
+        <div class="action-group" role="group" aria-label="Output">
+          <details class="menu" id="options">
+            <summary class="button button-ghost" aria-label="Options">Options</summary>
+            <div class="menu-panel">
+              <label class="menu-check">
+                <input type="checkbox" id="auto-copy" />
+                <span>Copy the image automatically after pasting</span>
+              </label>
+              <label class="menu-check wide-only">
+                <input type="checkbox" id="show-source" checked />
+                <span>Show the Markdown source</span>
+              </label>
+              <div class="menu-actions narrow-only">
+                <button class="menu-item" type="button" data-action="paste-copy">
+                  Paste &amp; copy
+                </button>
+                <button class="menu-item share-only" type="button" data-action="copy">
+                  Copy image
+                </button>
+                <button class="menu-item" type="button" data-action="download">Download PNG</button>
+              </div>
+            </div>
+          </details>
+          <button class="button wide-only" type="button" data-action="download" id="download">
+            Download PNG <kbd data-shortcut="S"></kbd>
+          </button>
+          <button
+            class="button button-primary copy-only"
+            type="button"
+            data-action="copy"
+            id="copy"
+          >
+            <span class="button-label">Copy image</span> <kbd data-shortcut="Enter"></kbd>
+          </button>
+          <button
+            class="button button-primary share-only"
+            type="button"
+            data-action="share"
+            id="share"
+          >
+            Share image
+          </button>
+        </div>
       </div>
     </header>
 
+    <nav class="view-tabs" role="tablist" aria-label="View">
+      <button
+        type="button"
+        role="tab"
+        id="tab-edit"
+        data-action="view-edit"
+        aria-controls="source-pane"
+      >
+        Edit
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-preview"
+        data-action="view-preview"
+        aria-controls="preview-pane"
+      >
+        Preview
+      </button>
+    </nav>
+
     <main class="workspace">
-      <section class="source-pane" aria-label="Markdown source">
+      <section class="source-pane" id="source-pane" aria-label="Markdown source">
         <textarea
           id="source"
           spellcheck="false"
           autocomplete="off"
+          autocapitalize="off"
           placeholder="Paste or type Markdown here"
           aria-label="Markdown source"
         ></textarea>
       </section>
 
-      <section class="preview-pane" aria-label="Preview">
-        <p id="paste-hint" class="paste-hint">
-          Paste Markdown anywhere on this page with <kbd data-shortcut="V"></kbd>
-        </p>
-        <article id="capture" class="markdown-body"></article>
+      <section class="preview-pane" id="preview-pane" aria-label="Preview">
+        <div class="empty-state screen-only" id="empty-state">
+          <p class="empty-title">Paste Markdown anywhere on this page</p>
+          <p class="empty-hint">
+            Press <kbd data-shortcut="V"></kbd> or use <strong>Paste</strong>, then copy the image.
+          </p>
+          <button class="button" type="button" data-action="load-example">Show an example</button>
+        </div>
+
+        <div class="split-notice" id="split-notice" hidden>
+          <span id="split-notice-text"></span>
+          <button class="button" type="button" data-action="split">Split into images</button>
+        </div>
+
+        <div class="paper" id="paper">
+          <article id="capture" class="markdown-body"></article>
+        </div>
       </section>
     </main>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-action" class="toast-action" type="button" hidden></button>
+    </div>
+
+    <dialog id="pages-dialog" class="pages-dialog" aria-labelledby="pages-title">
+      <header class="pages-header">
+        <h2 id="pages-title">Images</h2>
+        <button class="button button-ghost" type="button" data-action="close-pages">Close</button>
+      </header>
+      <p class="pages-status" id="pages-status" role="status"></p>
+      <ol class="pages-list" id="pages-list"></ol>
+      <footer class="pages-footer">
+        <button class="button share-only" type="button" data-action="share-pages">Share all</button>
+        <button class="button button-primary" type="button" data-action="download-pages">
+          Download all
+        </button>
+      </footer>
+    </dialog>
 
     <script type="module" src="./src/main.ts"></script>
   </body>

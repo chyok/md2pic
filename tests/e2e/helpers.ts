@@ -53,10 +53,82 @@ export async function pasteMarkdown(
   );
 }
 
-/** Opens the app and waits for the first render. */
-export async function openApp(page: Page): Promise<void> {
+/**
+ * Opens the app. The editor starts empty, so by default the built-in example is loaded to give
+ * tests something to export; pass `{ example: false }` to keep the empty state.
+ */
+export async function openApp(page: Page, { example = true } = {}): Promise<void> {
   await page.goto('./');
-  await expect(page.locator('#capture h1')).toBeVisible();
+  await expect(page.locator('#source')).toBeAttached();
+  if (example) {
+    // On phones the editor shows first and the example button lives on the Preview tab.
+    const previewTab = page.getByRole('tab', { name: 'Preview' });
+    if (await previewTab.isVisible()) await previewTab.click();
+    await page.getByRole('button', { name: 'Show an example' }).click();
+    await expect(page.locator('#capture h1')).toBeVisible();
+  }
+}
+
+/** Replaces `navigator.clipboard.readText` before the page loads. */
+export async function stubClipboardText(
+  page: Page,
+  result: { text: string } | { error: string },
+): Promise<void> {
+  await page.addInitScript((value) => {
+    const clipboard = navigator.clipboard as Clipboard | undefined;
+    const readText = (): Promise<string> =>
+      'text' in value
+        ? Promise.resolve(value.text)
+        : Promise.reject(new DOMException(value.error, 'NotAllowedError'));
+    if (clipboard) {
+      Object.defineProperty(clipboard, 'readText', { configurable: true, value: readText });
+    }
+  }, result);
+}
+
+/**
+ * Makes the page behave like a phone browser with a system share sheet. Shared files are
+ * recorded in `window.sharedFiles`; `failFirst` makes the first call fail like an expired tap.
+ */
+export async function stubShareSheet(page: Page, { failFirst = false } = {}): Promise<void> {
+  await page.addInitScript((failOnce) => {
+    const shared: { name: string; type: string; size: number }[][] = [];
+    let calls = 0;
+    Object.assign(window, { sharedFiles: shared });
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: (data?: ShareData) => Boolean(data?.files?.length),
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: (data: ShareData) => {
+        calls += 1;
+        if (failOnce && calls === 1) {
+          return Promise.reject(new DOMException('Gesture expired', 'NotAllowedError'));
+        }
+        shared.push((data.files ?? []).map(({ name, type, size }) => ({ name, type, size })));
+        return Promise.resolve();
+      },
+    });
+    const matchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => {
+      const list = matchMedia(query);
+      if (query === '(pointer: coarse)') {
+        Object.defineProperty(list, 'matches', { value: true });
+      }
+      return list;
+    };
+  }, failFirst);
+}
+
+export async function sharedFiles(
+  page: Page,
+): Promise<{ name: string; type: string; size: number }[][]> {
+  return page.evaluate(
+    () =>
+      (window as unknown as { sharedFiles: { name: string; type: string; size: number }[][] })
+        .sharedFiles,
+  );
 }
 
 export interface PngInfo {
@@ -143,7 +215,7 @@ export function longMarkdown(sections: number): string {
   return parts.join('\n\n');
 }
 
-/** Height of the capture area in CSS pixels. */
+/** Height of the capture area in CSS pixels, ignoring the preview's zoom on narrow screens. */
 export async function captureHeight(page: Page): Promise<number> {
-  return page.locator('#capture').evaluate((node) => node.getBoundingClientRect().height);
+  return page.locator('#capture').evaluate((node) => parseFloat(getComputedStyle(node).height));
 }
