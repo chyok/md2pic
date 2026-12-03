@@ -101,9 +101,32 @@ export interface CaptureResult {
   plan: ScalePlan;
 }
 
-// Used in place of images that cannot be fetched, so one broken image does not fail the export.
-const TRANSPARENT_PIXEL =
-  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+/** Elements with this class appear in the preview but are left out of exported images. */
+export const SCREEN_ONLY_CLASS = 'screen-only';
+
+/**
+ * Drawn in place of images that cannot be fetched for the export (for example a server that does
+ * not allow cross-origin reads), so one broken image neither fails the export nor leaves a blank.
+ */
+export const UNAVAILABLE_IMAGE =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64">' +
+      '<rect x="0.5" y="0.5" width="319" height="63" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>' +
+      '<text x="160" y="37" text-anchor="middle" font-family="-apple-system, Segoe UI, sans-serif" ' +
+      'font-size="14" fill="#59636e">Image unavailable</text></svg>',
+  );
+
+/** Size of an element's layout box, ignoring CSS transforms such as the mobile preview zoom. */
+export function layoutSize(element: HTMLElement): { width: number; height: number } {
+  const style = getComputedStyle(element);
+  const width = parseFloat(style.width);
+  const height = parseFloat(style.height);
+  return {
+    width: Number.isFinite(width) ? width : element.offsetWidth,
+    height: Number.isFinite(height) ? height : element.offsetHeight,
+  };
+}
 
 /** Renders an element to a PNG once its fonts and images have settled. */
 export async function captureElement(
@@ -112,20 +135,24 @@ export async function captureElement(
 ): Promise<CaptureResult> {
   await waitForAssets(element);
 
-  const { width, height } = element.getBoundingClientRect();
+  // The library measures with getBoundingClientRect(), which a scaled preview would shrink.
+  const { width, height } = layoutSize(element);
   const plan = planScale(width, height, options.preferredScale, options.limits);
   if (!plan.fits) {
     throw new ImageTooLargeError(Math.round(width), Math.round(height));
   }
 
   const blob = await domToBlob(element, {
+    width,
+    height,
     scale: plan.scale,
     type: 'image/png',
     // Without an explicit background the PNG is transparent and unreadable on dark chat themes.
     backgroundColor: getComputedStyle(element).backgroundColor,
-    // The preview card's rounded corners and shadow are page chrome, not part of the image.
-    style: { borderRadius: '0', boxShadow: 'none', margin: '0' },
-    fetch: { placeholderImage: TRANSPARENT_PIXEL },
+    // The preview card's rounded corners, shadow and zoom are page chrome, not part of the image.
+    style: { borderRadius: '0', boxShadow: 'none', margin: '0', transform: 'none' },
+    filter: (node) => !(node instanceof Element && node.classList.contains(SCREEN_ONLY_CLASS)),
+    fetch: { placeholderImage: UNAVAILABLE_IMAGE },
     font: { cssText: embeddableFontCss() },
   });
   return { blob, plan };

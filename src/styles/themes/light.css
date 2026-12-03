@@ -6,6 +6,7 @@
   --capture-width: 720px;
   --capture-padding: 40px 44px;
 
+  position: relative;
   box-sizing: border-box;
   width: var(--capture-width);
   padding: var(--capture-padding);
@@ -71,6 +72,49 @@
 
 .markdown-body img {
   max-width: 100%;
+}
+
+/* Remote images are not loaded until the user asks, since that contacts another server. */
+.markdown-body .image-placeholder {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px dashed #d1d9e0;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #59636e;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.markdown-body .image-placeholder:hover {
+  border-color: #0969da;
+}
+
+.markdown-body .image-placeholder-label {
+  color: #1f2328;
+  font-weight: 500;
+}
+
+.markdown-body .image-placeholder-action {
+  color: #0969da;
+}
+
+.markdown-body .image-failed {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid #d1d9e0;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #59636e;
+  font-size: 14px;
 }
 
 .markdown-body .katex-display {

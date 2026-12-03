@@ -156,6 +156,73 @@ describe('renderMarkdown', () => {
     });
   });
 
+  describe('line breaks', () => {
+    it('turns <br> variants into line breaks', () => {
+      const dom = renderToDom('one<br>two<br/>three<br />four<BR>five');
+      expect(dom.querySelectorAll('p > br')).toHaveLength(4);
+      expect(dom.querySelector('p')?.textContent).toBe('one\ntwo\nthree\nfour\nfive');
+    });
+
+    it('breaks lines inside table cells', () => {
+      const dom = renderToDom('| Steps |\n| --- |\n| first<br>second |');
+      expect(dom.querySelectorAll('td br')).toHaveLength(1);
+    });
+
+    it('keeps <br> literal inside code', () => {
+      const dom = renderToDom('`a<br>b`\n\n```\nc<br>d\n```');
+      expect(dom.querySelectorAll('br')).toHaveLength(0);
+      expect(dom.querySelector('p code')?.textContent).toBe('a<br>b');
+      expect(dom.querySelector('pre code')?.textContent).toContain('c<br>d');
+    });
+
+    it('does not accept other tags or attributes', () => {
+      const dom = renderToDom('<br onclick="x"> <brx> <b>');
+      expect(dom.querySelector('br')).toBeNull();
+      expect(dom.textContent).toContain('<br onclick="x">');
+    });
+  });
+
+  describe('images', () => {
+    it('renders remote images as placeholders that load nothing', () => {
+      const dom = renderToDom('![Diagram](https://images.example.com/chart.png)');
+      expect(dom.querySelector('img')).toBeNull();
+      const placeholder = dom.querySelector<HTMLButtonElement>('button.image-placeholder');
+      expect(placeholder?.dataset.src).toBe('https://images.example.com/chart.png');
+      expect(placeholder?.querySelector('.image-placeholder-label')?.textContent).toBe('Diagram');
+      expect(placeholder?.querySelector('.image-placeholder-source')?.textContent).toBe(
+        'images.example.com',
+      );
+    });
+
+    it('labels images without alt text', () => {
+      const dom = renderToDom('![](https://example.com/a.png)');
+      expect(dom.querySelector('.image-placeholder-label')?.textContent).toBe('Image');
+    });
+
+    it('renders images the user chose to load', () => {
+      const src = 'https://example.com/a.png';
+      const container = document.createElement('div');
+      container.innerHTML = renderMarkdown(`![A](${src}) ![B](https://example.com/b.png)`, {
+        loadedImages: new Set([src]),
+      });
+      expect(container.querySelector('img')?.getAttribute('src')).toBe(src);
+      expect(container.querySelectorAll('.image-placeholder')).toHaveLength(1);
+    });
+
+    it('renders inline data images directly', () => {
+      const dom = renderToDom('![dot](data:image/png;base64,iVBORw0KGgo=)');
+      expect(dom.querySelector('img')?.getAttribute('alt')).toBe('dot');
+      expect(dom.querySelector('.image-placeholder')).toBeNull();
+    });
+
+    it('escapes the source and alt text of placeholders', () => {
+      const dom = renderToDom('![<b>x</b>](https://example.com/a.png?q="><script>)');
+      expect(dom.querySelector('script')).toBeNull();
+      expect(dom.querySelector('b')).toBeNull();
+      expect(dom.querySelector('.image-placeholder-label')?.textContent).toBe('<b>x</b>');
+    });
+  });
+
   describe('unicode', () => {
     it('keeps CJK text and emoji intact', () => {
       // CJK "Chinese text" written as escapes so the sources stay ASCII.
