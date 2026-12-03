@@ -1,0 +1,91 @@
+/*
+ * The exported image is a screenshot of #capture, so everything that should appear in the PNG
+ * is styled here. Layout outside the capture area lives in app.css.
+ */
+.markdown-body {
+  --capture-width: 720px;
+  --capture-padding: 40px 44px;
+
+  box-sizing: border-box;
+  width: var(--capture-width);
+  padding: var(--capture-padding);
+  background-color: #ffffff;
+  color: #1f2328;
+  /* System fonts only: nothing is downloaded, and CJK text never falls back to tofu. */
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.markdown-body code,
+.markdown-body kbd,
+.markdown-body pre,
+.markdown-body samp,
+.markdown-body tt {
+  font-family:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC',
+    'Microsoft YaHei', 'Noto Sans Mono CJK SC', monospace;
+}
+
+/* An image cannot scroll: wrap long code lines instead of clipping them. */
+.markdown-body pre,
+.markdown-body pre code {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Tables fill the width and wrap cell text instead of scrolling horizontally. */
+.markdown-body table {
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+  table-layout: auto;
+}
+
+.markdown-body table th,
+.markdown-body table td {
+  overflow-wrap: break-word;
+}
+
+/* The classes below are set by fitTables() when a table would not fit the image width. */
+.markdown-body table .wrap-anywhere,
+.markdown-body table.table-wrap-anywhere th,
+.markdown-body table.table-wrap-anywhere td {
+  overflow-wrap: anywhere;
+}
+
+.markdown-body table.table-compact {
+  font-size: 14px;
+}
+
+.markdown-body table.table-compact th,
+.markdown-body table.table-compact td {
+  padding: 5px 8px;
+}
+
+.markdown-body img {
+  max-width: 100%;
+}
+
+.markdown-body .katex-display {
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+.markdown-body p.katex-block {
+  margin-bottom: 16px;
+}
+
+.markdown-body > :first-child {
+  margin-top: 0 !important;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0 !important;
+}

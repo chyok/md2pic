@@ -1,0 +1,259 @@
+:root {
+  --page-bg: #f6f8fa;
+  --surface: #ffffff;
+  --border: #d1d9e0;
+  --text: #1f2328;
+  --muted: #59636e;
+  --accent: #1f883d;
+  --accent-hover: #1a7f37;
+  --danger: #cf222e;
+  --toolbar-height: 56px;
+
+  color-scheme: light;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  color: var(--text);
+  background: var(--page-bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+kbd {
+  font-family: inherit;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+kbd:empty {
+  display: none;
+}
+
+/* Toolbar */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--toolbar-height);
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.brand-tagline {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--page-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #eff2f5;
+}
+
+.button:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.button-primary {
+  border-color: rgb(31 35 40 / 15%);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.button-primary.is-done {
+  background: var(--accent-hover);
+}
+
+.button-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+/* Workspace */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) auto;
+  height: calc(100vh - var(--toolbar-height));
+}
+
+.source-pane {
+  display: flex;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.source-pane textarea {
+  flex: 1;
+  width: 100%;
+  padding: 20px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 28px 32px 64px;
+  overflow: auto;
+}
+
+.paste-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.paste-hint[hidden] {
+  display: none;
+}
+
+.preview-pane > .markdown-body {
+  flex-shrink: 0;
+  border-radius: 6px;
+  box-shadow:
+    0 1px 3px rgb(31 35 40 / 12%),
+    0 8px 24px rgb(66 74 83 / 12%);
+}
+
+body.source-hidden .workspace {
+  grid-template-columns: 1fr;
+}
+
+body.source-hidden .source-pane {
+  display: none;
+}
+
+/* Toast */
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 20;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--text);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.5;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 24px rgb(31 35 40 / 20%);
+}
+
+.toast[data-tone='error'] {
+  background: var(--danger);
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+/* Narrow screens: stack the panes with the preview first. */
+
+@media (max-width: 1080px) {
+  .workspace {
+    display: flex;
+    flex-direction: column-reverse;
+    height: auto;
+  }
+
+  .source-pane {
+    min-height: 240px;
+    border-top: 1px solid var(--border);
+    border-right: 0;
+  }
+
+  .preview-pane {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .preview-pane > .markdown-body {
+    margin: 0 auto;
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .button kbd,
+  #toggle-source {
+    display: none;
+  }
+}

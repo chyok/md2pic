@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Paste Markdown and copy it as one long image. Free, private, runs entirely in your browser."
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f8fa" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>md2pic: Markdown to long image</title>
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="brand">
+        <img class="brand-logo" src="./favicon.svg" alt="" width="24" height="24" />
+        <span class="brand-name">md2pic</span>
+        <span class="brand-tagline">Markdown to long image, in your browser</span>
+      </div>
+      <div class="actions">
+        <button id="toggle-source" class="button button-ghost" type="button" aria-pressed="true">
+          Hide source
+        </button>
+        <button id="download" class="button" type="button">
+          Download PNG <kbd data-shortcut="S"></kbd>
+        </button>
+        <button id="copy" class="button button-primary" type="button">
+          <span class="button-label">Copy image</span> <kbd data-shortcut="Enter"></kbd>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="source-pane" aria-label="Markdown source">
+        <textarea
+          id="source"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Paste or type Markdown here"
+          aria-label="Markdown source"
+        ></textarea>
+      </section>
+
+      <section class="preview-pane" aria-label="Preview">
+        <p id="paste-hint" class="paste-hint">
+          Paste Markdown anywhere on this page with <kbd data-shortcut="V"></kbd>
+        </p>
+        <article id="capture" class="markdown-body"></article>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
