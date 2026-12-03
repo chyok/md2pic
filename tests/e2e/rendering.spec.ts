@@ -15,11 +15,12 @@ test.describe('fixtures render without overflow', () => {
       await pasteMarkdown(page, readFixture(name));
       const overflow = await page.locator('#capture').evaluate((root) => {
         const limit = root.getBoundingClientRect().right + 0.5;
+        // Inline boxes have no client width, so only block-level boxes can be checked for
+        // hidden scrollable overflow; every element is checked against the right edge.
+        const scrolls = (node: HTMLElement): boolean =>
+          getComputedStyle(node).display !== 'inline' && node.scrollWidth > node.clientWidth + 1;
         return Array.from(root.querySelectorAll<HTMLElement>('*'))
-          .filter(
-            (node) =>
-              node.getBoundingClientRect().right > limit || node.scrollWidth > node.clientWidth + 1,
-          )
+          .filter((node) => node.getBoundingClientRect().right > limit || scrolls(node))
           .filter((node) => !node.closest('.katex'))
           .map((node) => node.tagName.toLowerCase());
       });
