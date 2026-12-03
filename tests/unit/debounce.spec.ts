@@ -33,4 +33,35 @@ describe('debounce', () => {
     vi.advanceTimersByTime(50);
     expect(fn).toHaveBeenCalledTimes(2);
   });
+
+  it('flush runs a pending call right away and only once', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
+    const debounced = debounce(fn, 150);
+
+    debounced('latest');
+    debounced.flush();
+    expect(fn).toHaveBeenCalledExactlyOnceWith('latest');
+
+    vi.advanceTimersByTime(500);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('flush does nothing when no call is pending', () => {
+    const fn = vi.fn();
+    debounce(fn, 150).flush();
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('cancel drops a pending call', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
+    const debounced = debounce(fn, 150);
+
+    debounced();
+    debounced.cancel();
+    vi.advanceTimersByTime(500);
+    debounced.flush();
+    expect(fn).not.toHaveBeenCalled();
+  });
 });
