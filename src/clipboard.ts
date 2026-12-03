@@ -20,6 +20,17 @@ export function writeImageToClipboard(png: Promise<Blob>): Promise<void> {
   return navigator.clipboard.write([item]);
 }
 
+/**
+ * Reads plain text from the clipboard. Browsers ask for permission or show a paste prompt, and
+ * reject when the user declines or the API is unavailable.
+ */
+export async function readClipboardText(): Promise<string> {
+  if (!('clipboard' in navigator) || typeof navigator.clipboard.readText !== 'function') {
+    throw new Error('this browser cannot read the clipboard');
+  }
+  return (await navigator.clipboard.readText()).replace(/\r\n?/g, '\n');
+}
+
 /** Saves a blob through a temporary download link. */
 export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -36,12 +47,16 @@ export function downloadBlob(blob: Blob, filename: string): void {
   }, 10_000);
 }
 
-/** Builds a file name such as `md2pic-20261202-093005.png` from the local time. */
-export function exportFilename(date: Date = new Date()): string {
+/**
+ * Builds a file name such as `md2pic-20261202-093005.png` from the local time. Pages of a split
+ * export get a 1-based suffix: `md2pic-20261202-093005-2.png`.
+ */
+export function exportFilename(date: Date = new Date(), page?: number): string {
   const pad = (value: number): string => String(value).padStart(2, '0');
   const day = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
   const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-  return `md2pic-${day}-${time}.png`;
+  const suffix = page === undefined ? '' : `-${page}`;
+  return `md2pic-${day}-${time}${suffix}.png`;
 }
 
 /** Short, human-readable reason for a failed clipboard write. */

@@ -3,6 +3,7 @@ import {
   describeClipboardError,
   downloadBlob,
   exportFilename,
+  readClipboardText,
   supportsImageClipboard,
   writeImageToClipboard,
 } from '../../src/clipboard';
@@ -23,6 +24,34 @@ describe('exportFilename', () => {
 
   it('formats two-digit values as-is', () => {
     expect(exportFilename(new Date(2026, 11, 31, 23, 59, 58))).toBe('md2pic-20261231-235958.png');
+  });
+
+  it('numbers the images of a split export', () => {
+    const date = new Date(2026, 0, 5, 3, 4, 9);
+    expect(exportFilename(date, 1)).toBe('md2pic-20260105-030409-1.png');
+    expect(exportFilename(date, 12)).toBe('md2pic-20260105-030409-12.png');
+  });
+});
+
+describe('readClipboardText', () => {
+  it('reads the text and normalizes line endings', async () => {
+    vi.stubGlobal('navigator', {
+      clipboard: { readText: () => Promise.resolve('# Title\r\n\r\na\rb') },
+    });
+    await expect(readClipboardText()).resolves.toBe('# Title\n\na\nb');
+  });
+
+  it('rejects when the browser cannot read the clipboard', async () => {
+    vi.stubGlobal('navigator', {});
+    await expect(readClipboardText()).rejects.toThrow('cannot read the clipboard');
+    vi.stubGlobal('navigator', { clipboard: {} });
+    await expect(readClipboardText()).rejects.toThrow('cannot read the clipboard');
+  });
+
+  it('passes on permission errors', async () => {
+    const error = new DOMException('Denied', 'NotAllowedError');
+    vi.stubGlobal('navigator', { clipboard: { readText: () => Promise.reject(error) } });
+    await expect(readClipboardText()).rejects.toBe(error);
   });
 });
 
