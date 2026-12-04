@@ -30,13 +30,6 @@
             </svg>
           </summary>
           <div class="menu-panel">
-            <button class="menu-item copy-only" type="button" data-action="paste-copy">
-              Paste &amp; copy
-            </button>
-            <button class="menu-item share-only" type="button" data-action="paste">Paste</button>
-            <button class="menu-item share-only needs-content" type="button" data-action="copy">
-              Copy image
-            </button>
             <button
               class="menu-item needs-content"
               type="button"
@@ -58,12 +51,7 @@
             </div>
           </div>
         </details>
-        <button
-          class="button button-primary copy-only needs-content"
-          type="button"
-          data-action="copy"
-          id="copy"
-        >
+        <button class="button copy-only needs-content" type="button" data-action="copy" id="copy">
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
             <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
             <path
@@ -71,6 +59,36 @@
             />
           </svg>
           <span class="button-label">Copy image</span>
+        </button>
+        <button
+          class="button button-primary copy-only needs-content"
+          type="button"
+          data-action="paste-copy"
+          id="paste-copy"
+          title="Replace the text with the clipboard and copy the image"
+        >
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="5.5" y="1" width="5" height="3" rx="1" />
+            <path
+              d="M5.5 2.5h-1A1.5 1.5 0 0 0 3 4v9.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V4a1.5 1.5 0 0 0-1.5-1.5h-1"
+            />
+          </svg>
+          Paste &amp; copy
+        </button>
+        <button
+          class="button share-only needs-content"
+          type="button"
+          data-action="paste"
+          id="paste"
+          title="Replace the text with the clipboard"
+        >
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="5.5" y="1" width="5" height="3" rx="1" />
+            <path
+              d="M5.5 2.5h-1A1.5 1.5 0 0 0 3 4v9.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V4a1.5 1.5 0 0 0-1.5-1.5h-1"
+            />
+          </svg>
+          Paste
         </button>
         <button
           class="button button-primary share-only needs-content"

@@ -27,16 +27,17 @@ test.describe('first load', () => {
     await openApp(page, { example: false });
     await expect(page.locator('#copy')).toBeHidden();
     await openMenu(page);
-    await expect(page.locator('#more').getByRole('button')).toHaveText(['Paste & copy']);
+    await expect(page.locator('#more').getByRole('button')).toHaveCount(0);
 
     await pasteMarkdown(page, '# Ready');
-    await expect(page.locator('.button-primary:visible')).toHaveText(['Copy image']);
-    await openMenu(page);
-    await expect(page.locator('#more').getByRole('button')).toHaveText([
+    await expect(page.locator('.toolbar .button:visible')).toHaveText([
+      '',
+      'Copy image',
       'Paste & copy',
-      /Download PNG/,
-      'Clear',
     ]);
+    await expect(page.locator('.button-primary:visible')).toHaveText(['Paste & copy']);
+    await openMenu(page);
+    await expect(page.locator('#more').getByRole('button')).toHaveText([/Download PNG/, 'Clear']);
   });
 
   test('the hint explains what the keyboard shortcut does', async ({ page }) => {
@@ -117,18 +118,17 @@ test.describe('Paste & copy and Clear', () => {
     await expect(page.locator('#source')).toHaveValue('# From the clipboard\n\nBody');
   });
 
-  test('the menu replaces existing text with the clipboard', async ({ page }) => {
+  test('the toolbar button replaces existing text with the clipboard', async ({ page }) => {
     await stubClipboardText(page, { text: '# Replaced' });
     await openApp(page);
-    await chooseFromMenu(page, 'Paste & copy');
+    await page.getByRole('button', { name: 'Paste & copy', exact: true }).click();
     await expect(page.locator('#capture h1')).toHaveText('Replaced');
-    await expect(page.locator('#more .menu-panel')).toBeHidden();
   });
 
   test('explains what to do when the clipboard cannot be read', async ({ page }) => {
     await stubClipboardText(page, { error: 'Denied' });
     await openApp(page);
-    await chooseFromMenu(page, 'Paste & copy');
+    await page.getByRole('button', { name: 'Paste & copy', exact: true }).click();
     await expect(page.locator('#toast')).toContainText('Could not read the clipboard. Press');
     await expect(page.locator('#toast')).toHaveAttribute('data-tone', 'error');
     await expect(page.locator('#capture h1')).toHaveText('Welcome to md2pic');
@@ -137,7 +137,7 @@ test.describe('Paste & copy and Clear', () => {
   test('reports an empty clipboard', async ({ page }) => {
     await stubClipboardText(page, { text: '   ' });
     await openApp(page);
-    await chooseFromMenu(page, 'Paste & copy');
+    await page.getByRole('button', { name: 'Paste & copy', exact: true }).click();
     await expect(page.locator('#toast')).toHaveText('The clipboard has no text to paste.');
     await expect(page.locator('#capture h1')).toHaveText('Welcome to md2pic');
   });
@@ -292,6 +292,18 @@ test.describe('phone layout', () => {
     await page.getByRole('tab', { name: 'Edit' }).click();
     await expect(page.locator('#source')).toBeInViewport();
     await expect(page.locator('#source')).toHaveValue(readFixture('table'));
+  });
+
+  test('the toolbar fits on small phones', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openApp(page);
+    await expect(page.getByRole('button', { name: 'Paste & copy', exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    const sideways = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(sideways).toBe(false);
   });
 
   test('exports full-size images from either tab', async ({ page }) => {

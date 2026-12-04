@@ -32,8 +32,9 @@ on macOS) anywhere on the page to preview it, then click **Copy image** or press
 On a phone, tap **Paste** (or paste into the editor), check the result on the **Preview** tab,
 and tap **Share image** to send it to a chat app or save it to your photos.
 
-Every screen has one main button for the next step; everything else is in the **⋯** menu.
-Bookmark the page so it is always one click away.
+**Paste & copy** stays in the toolbar for the next answer, next to **Copy image** for when you
+have edited the text. Download, Clear and settings are in the **⋯** menu. Bookmark the page so
+it is always one click away.
 
 ## Features
 

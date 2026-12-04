@@ -144,7 +144,7 @@ test.describe('copy to clipboard', () => {
   test('Paste & copy turns the clipboard text into an image', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => navigator.clipboard.writeText('# From the clipboard\n\nText'));
-    await chooseFromMenu(page, 'Paste & copy');
+    await page.getByRole('button', { name: 'Paste & copy', exact: true }).click();
 
     await expect(page.locator('#capture h1')).toHaveText('From the clipboard');
     await expect(page.locator('#copy .button-label')).toHaveText('Copied ✓');

@@ -159,9 +159,13 @@ body[data-busy] .button:disabled {
   color: #ffffff;
 }
 
-.button-primary:hover:not(:disabled),
-.button-primary.is-done {
+.button-primary:hover:not(:disabled) {
   background: var(--accent-hover);
+}
+
+.button.is-done {
+  border-color: var(--accent);
+  color: var(--accent-hover);
 }
 
 .button-icon {
@@ -687,6 +691,12 @@ body:not(.is-empty) .empty-state {
 
 @media (max-width: 400px) {
   .brand-name {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .button:not(.button-icon) .icon {
     display: none;
   }
 }

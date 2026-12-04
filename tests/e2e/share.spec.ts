@@ -1,7 +1,6 @@
 import {
   expect,
   openApp,
-  openMenu,
   pasteMarkdown,
   sharedFiles,
   stubClipboardText,
@@ -69,8 +68,7 @@ test.describe('phones with a share sheet', () => {
     page.on('download', () => {
       downloaded = true;
     });
-    await openMenu(page);
-    await page.locator('#more').getByRole('button', { name: 'Copy image' }).click();
+    await page.keyboard.press('ControlOrMeta+Enter');
 
     await expect.poll(() => sharedFiles(page)).toHaveLength(1);
     expect(downloaded).toBe(false);
@@ -92,6 +90,9 @@ test.describe('phones with a share sheet, empty editor', () => {
       'aria-selected',
       'true',
     );
+    // Paste stays in the toolbar next to Share for the next answer.
+    await expect(page.locator('.toolbar .button:visible')).toHaveText(['', 'Paste', 'Share image']);
+    await expect(page.locator('.button-primary:visible')).toHaveText(['Share image']);
     await page.getByRole('button', { name: 'Share image' }).click();
     await expect.poll(() => sharedFiles(page)).toHaveLength(1);
   });
