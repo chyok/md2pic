@@ -16,6 +16,8 @@ export function supportsImageClipboard(): boolean {
  * clipboard writes that start after an `await`, and rendering the image is asynchronous.
  */
 export function writeImageToClipboard(png: Promise<Blob>): Promise<void> {
+  // Callers report a failed render themselves; without this, Chromium also logs it as unhandled.
+  png.catch(() => undefined);
   const item = new ClipboardItem({ 'image/png': png });
   return navigator.clipboard.write([item]);
 }

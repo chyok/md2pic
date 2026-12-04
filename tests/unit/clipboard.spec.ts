@@ -90,6 +90,14 @@ describe('writeImageToClipboard', () => {
     expect(items[0]?.items['image/png']).toBe(png);
   });
 
+  it('does not leave a failed render as an unhandled rejection', async () => {
+    // The browser may ignore the promise once the write fails; the caller reports the error.
+    vi.stubGlobal('ClipboardItem', FakeClipboardItem);
+    vi.stubGlobal('navigator', { clipboard: { write: vi.fn().mockResolvedValue(undefined) } });
+    await writeImageToClipboard(Promise.reject(new Error('render failed')));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
   it('propagates clipboard rejections', async () => {
     const error = new DOMException('Denied', 'NotAllowedError');
     vi.stubGlobal('ClipboardItem', FakeClipboardItem);
