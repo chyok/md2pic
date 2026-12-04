@@ -231,3 +231,27 @@ export function longMarkdown(sections: number): string {
 export async function captureHeight(page: Page): Promise<number> {
   return page.locator('#capture').evaluate((node) => parseFloat(getComputedStyle(node).height));
 }
+
+/** Tag names of elements in the capture area that stick out to the right or are clipped. */
+export async function overflowingElements(page: Page): Promise<string[]> {
+  return page.locator('#capture').evaluate((root) => {
+    const limit = root.getBoundingClientRect().right + 0.5;
+    // Inline boxes have no client width, so only block-level boxes can be checked for hidden
+    // scrollable overflow; every element is checked against the right edge.
+    const scrolls = (node: HTMLElement): boolean =>
+      getComputedStyle(node).display !== 'inline' && node.scrollWidth > node.clientWidth + 1;
+    return Array.from(root.querySelectorAll<HTMLElement>('*'))
+      .filter((node) => node.getBoundingClientRect().right > limit || scrolls(node))
+      .filter((node) => !node.closest('.katex'))
+      .map((node) => node.tagName.toLowerCase());
+  });
+}
+
+/** The capture area's background as `[r, g, b]`. */
+export async function captureBackground(page: Page): Promise<[number, number, number]> {
+  const color = await page
+    .locator('#capture')
+    .evaluate((node) => getComputedStyle(node).backgroundColor);
+  const [r = 0, g = 0, b = 0] = (color.match(/\d+/g) ?? []).map(Number);
+  return [r, g, b];
+}

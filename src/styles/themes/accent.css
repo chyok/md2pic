@@ -1,0 +1,72 @@
+/* Accent: article style with a green accent colour, headings with a bar, dark code blocks. */
+.markdown-body.theme-accent {
+  --md-accent: #0f9d76;
+  --md-accent-dark: #0f6e56;
+  --md-accent-tint: #eef8f4;
+
+  --md-fg: #333333;
+  --md-heading: var(--md-accent-dark);
+  --md-strong: var(--md-accent);
+  --md-muted: #5f6368;
+  --md-link: var(--md-accent);
+  --md-border: #d5e8e0;
+  --md-border-muted: #d5e8e0;
+  --md-quote-border: var(--md-accent);
+  --md-code-bg: #0f9d761a;
+  --md-pre-bg: #282c34;
+  --md-pre-fg: #abb2bf;
+  --md-table-stripe: #f6fbf9;
+  --md-mark-bg: #c8f0e2;
+  --md-mark-fg: #0f3d31;
+
+  --syntax-keyword: #c678dd;
+  --syntax-title: #61afef;
+  --syntax-constant: #d19a66;
+  --syntax-string: #98c379;
+  --syntax-builtin: #e6c07b;
+  --syntax-comment: #7f848e;
+  --syntax-tag: #e06c75;
+  --syntax-bullet: #61afef;
+  --syntax-addition: #98c379;
+  --syntax-addition-bg: #2b3a2c;
+  --syntax-deletion: #e06c75;
+  --syntax-deletion-bg: #3f2a2d;
+
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.markdown-body.theme-accent h1 {
+  padding-bottom: 0.4em;
+  border-bottom: 2px solid var(--md-accent);
+  text-align: center;
+}
+
+.markdown-body.theme-accent h2 {
+  padding: 0 0 0 12px;
+  border-bottom: 0;
+  border-left: 4px solid var(--md-accent);
+}
+
+.markdown-body.theme-accent code {
+  color: var(--md-accent-dark);
+}
+
+.markdown-body.theme-accent pre {
+  border-radius: 8px;
+}
+
+.markdown-body.theme-accent pre code {
+  color: inherit;
+}
+
+.markdown-body.theme-accent blockquote {
+  padding: 10px 16px;
+  border-radius: 0 6px 6px 0;
+  background-color: var(--md-accent-tint);
+}
+
+.markdown-body.theme-accent table th {
+  background-color: var(--md-accent-tint);
+  color: var(--md-accent-dark);
+}

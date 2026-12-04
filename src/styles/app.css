@@ -421,6 +421,53 @@ body:not(.is-empty) .empty-state {
   text-align: center;
 }
 
+/* Theme picker above the preview */
+
+.theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 720px;
+}
+
+.theme-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-option:hover {
+  border-color: var(--muted);
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.theme-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.theme-swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+
 /* Off-screen container used to render each page of a split export. */
 .page-render-host {
   position: absolute;
@@ -669,6 +716,25 @@ body:not(.is-empty) .empty-state {
   .preview-pane {
     padding: 16px 12px 96px;
     overflow: visible;
+  }
+
+  /* One row that scrolls sideways, so the preview starts right below it. */
+  .theme-picker {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-self: stretch;
+    margin: 0 -12px;
+    padding: 2px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .theme-picker::-webkit-scrollbar {
+    display: none;
+  }
+
+  .theme-option {
+    flex-shrink: 0;
   }
 
   /* The paste prompt above the editor takes the place of the empty preview. */

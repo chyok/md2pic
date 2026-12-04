@@ -1,7 +1,11 @@
 import 'github-markdown-css/github-markdown-light.css';
-import 'highlight.js/styles/github.css';
 import 'katex/dist/katex.min.css';
-import './styles/themes/light.css';
+import './styles/markdown.css';
+import './styles/syntax.css';
+import './styles/themes/dark.css';
+import './styles/themes/paper.css';
+import './styles/themes/academic.css';
+import './styles/themes/accent.css';
 import './styles/app.css';
 
 import {
@@ -27,6 +31,7 @@ import { renderMarkdown } from './render';
 import { SAMPLE_MARKDOWN } from './sample';
 import { loadSettings, saveSettings } from './settings';
 import { canShareFiles, isGestureError, prefersSharing, shareFiles } from './share';
+import { isThemeId, themeClass, THEMES } from './themes';
 
 const PREFERRED_SCALE = 2;
 const RENDER_DELAY_MS = 150;
@@ -60,6 +65,7 @@ const tabEdit = requireElement('tab-edit', HTMLButtonElement);
 const tabPreview = requireElement('tab-preview', HTMLButtonElement);
 const menu = requireElement('more', HTMLDetailsElement);
 const pasteHint = requireElement('paste-hint', HTMLElement);
+const themePicker = requireElement('theme-picker', HTMLElement);
 const autoCopyInput = requireElement('auto-copy', HTMLInputElement);
 const showSourceInput = requireElement('show-source', HTMLInputElement);
 const splitNotice = requireElement('split-notice', HTMLElement);
@@ -491,6 +497,7 @@ function setView(view: View): void {
   sourcePane.inert = narrow && view === 'preview';
   previewPane.inert = narrow && view === 'edit';
   updatePaper();
+  revealSelectedTheme();
 }
 
 function applyMarkdown(markdown: string): void {
@@ -639,6 +646,56 @@ function applySettings(): void {
   updatePaper();
 }
 
+function buildThemePicker(): void {
+  themePicker.replaceChildren(
+    ...THEMES.map((theme) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'theme-option';
+      button.dataset.action = 'theme';
+      button.dataset.theme = theme.id;
+      button.title = `${theme.label}: ${theme.description}`;
+      const swatch = document.createElement('span');
+      swatch.className = 'theme-swatch';
+      swatch.style.backgroundColor = theme.swatch.fill;
+      swatch.style.borderColor = theme.swatch.ring;
+      button.append(swatch, theme.label);
+      return button;
+    }),
+  );
+}
+
+function applyTheme(): void {
+  for (const theme of THEMES) {
+    capture.classList.toggle(themeClass(theme.id), theme.id === settings.theme);
+  }
+  for (const button of themePicker.querySelectorAll<HTMLButtonElement>('.theme-option')) {
+    button.setAttribute('aria-pressed', String(button.dataset.theme === settings.theme));
+  }
+  revealSelectedTheme();
+}
+
+/** On phones the picker scrolls sideways; keep the selected theme in view. */
+function revealSelectedTheme(): void {
+  const selected = themePicker.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if (!selected || themePicker.scrollWidth <= themePicker.clientWidth) return;
+  // Set scrollLeft directly: scrollIntoView could also scroll the page.
+  themePicker.scrollLeft =
+    selected.offsetLeft -
+    themePicker.offsetLeft -
+    (themePicker.clientWidth - selected.offsetWidth) / 2;
+}
+
+function selectTheme(button: HTMLButtonElement): void {
+  const id = button.dataset.theme;
+  if (!isThemeId(id) || id === settings.theme) return;
+  settings.theme = id;
+  saveSettings(settings);
+  applyTheme();
+  // Fonts and spacing differ between themes, so the layout and any cached export are stale.
+  render();
+}
+
 function labelShortcuts(): void {
   for (const element of document.querySelectorAll<HTMLElement>('[data-shortcut]')) {
     const key = element.dataset.shortcut ?? '';
@@ -662,6 +719,7 @@ const ACTIONS: Record<string, (button: HTMLButtonElement) => void> = {
     applyMarkdown(SAMPLE_MARKDOWN);
   },
   split: () => void openPages(),
+  theme: selectTheme,
   'view-edit': () => {
     setView('edit');
   },
@@ -702,6 +760,8 @@ function onClick(event: MouseEvent): void {
 document.body.classList.toggle('prefers-share', sharing);
 document.body.classList.toggle('can-share', canShareFiles());
 labelShortcuts();
+buildThemePicker();
+applyTheme();
 applySettings();
 render();
 setView('edit');

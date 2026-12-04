@@ -1,0 +1,46 @@
+/* Paper: warm off-white paper and serif type, for long reads. */
+.markdown-body.theme-paper {
+  --md-fg: #3b3127;
+  --md-bg: #fbf7ee;
+  --md-heading: #4a3a2c;
+  --md-muted: #7a6a58;
+  --md-link: #9a5b2a;
+  --md-border: #e0d3bb;
+  --md-border-muted: #e0d3bbb3;
+  --md-quote-border: #d8c7a8;
+  --md-code-bg: #eadfca99;
+  --md-pre-bg: #f3ebdc;
+  --md-pre-fg: #3b3127;
+  --md-table-stripe: #f5efe2;
+  --md-mark-bg: #f6e2a8;
+  --md-mark-fg: #3b3127;
+
+  --syntax-keyword: #a0522d;
+  --syntax-title: #7b4f9e;
+  --syntax-constant: #2f6f8f;
+  --syntax-string: #5f7a1f;
+  --syntax-builtin: #b5651d;
+  --syntax-comment: #9a8b78;
+  --syntax-tag: #2f7a5a;
+  --syntax-bullet: #8a6d1d;
+  --syntax-addition: #3f6b1f;
+  --syntax-addition-bg: #e8f0d2;
+  --syntax-deletion: #9b2c1f;
+  --syntax-deletion-bg: #f6dcd3;
+
+  font-family:
+    Georgia, Charter, 'Iowan Old Style', 'Songti SC', 'STSong', 'Noto Serif CJK SC',
+    'Source Han Serif SC', 'SimSun', serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Noto Color Emoji';
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.markdown-body.theme-paper h1,
+.markdown-body.theme-paper h2 {
+  border-bottom-style: dotted;
+}
+
+.markdown-body.theme-paper blockquote {
+  font-style: italic;
+}

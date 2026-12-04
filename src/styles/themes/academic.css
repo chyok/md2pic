@@ -1,0 +1,89 @@
+/* Academic: a typeset paper, with serif type and three-line tables. Suits maths. */
+.markdown-body.theme-academic {
+  --md-fg: #111111;
+  --md-muted: #444444;
+  --md-link: #111111;
+  --md-border: #999999;
+  --md-border-muted: #bbbbbb;
+  --md-quote-border: #999999;
+  --md-code-bg: #f1f1f1;
+  --md-pre-bg: #ffffff;
+  --md-pre-fg: #111111;
+  --md-table-stripe: #ffffff;
+  --md-mark-bg: #eeeeee;
+  --md-mark-fg: #111111;
+
+  --syntax-keyword: #111111;
+  --syntax-title: #111111;
+  --syntax-constant: #333333;
+  --syntax-string: #555555;
+  --syntax-builtin: #111111;
+  --syntax-comment: #777777;
+  --syntax-tag: #111111;
+  --syntax-bullet: #111111;
+  --syntax-addition: #111111;
+  --syntax-addition-bg: #eeeeee;
+  --syntax-deletion: #111111;
+  --syntax-deletion-bg: #eeeeee;
+
+  font-family:
+    'Times New Roman', Times, 'Nimbus Roman', 'Songti SC', 'STSong', 'Noto Serif CJK SC',
+    'Source Han Serif SC', 'SimSun', serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Noto Color Emoji';
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.markdown-body.theme-academic a {
+  text-decoration: underline;
+}
+
+.markdown-body.theme-academic h1 {
+  border-bottom: 0;
+  text-align: center;
+}
+
+.markdown-body.theme-academic h2 {
+  border-bottom: 0;
+}
+
+.markdown-body.theme-academic p {
+  text-align: justify;
+}
+
+.markdown-body.theme-academic .hljs-keyword,
+.markdown-body.theme-academic .hljs-built_in {
+  font-weight: 600;
+}
+
+.markdown-body.theme-academic .hljs-comment {
+  font-style: italic;
+}
+
+.markdown-body.theme-academic pre {
+  border: 1px solid var(--md-border-muted);
+}
+
+.markdown-body.theme-academic blockquote {
+  border-left-width: 2px;
+}
+
+/* Three-line tables: rules above and below the table and under the header only. */
+.markdown-body.theme-academic table {
+  border-top: 2px solid var(--md-fg);
+  border-bottom: 2px solid var(--md-fg);
+  border-collapse: collapse;
+}
+
+.markdown-body.theme-academic table tr {
+  border-top: 0;
+}
+
+.markdown-body.theme-academic table th,
+.markdown-body.theme-academic table td {
+  border: 0;
+}
+
+.markdown-body.theme-academic table thead th {
+  border-bottom: 1px solid var(--md-fg);
+}

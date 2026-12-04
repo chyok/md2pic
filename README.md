@@ -56,6 +56,10 @@ it is always one click away.
 - **Made for images.** Long code lines and wide tables wrap, and wide formulas shrink to fit
   instead of being clipped. `<br>` starts a new line, including inside table cells. The
   background is always opaque, so the image stays readable in dark-mode chats.
+- **Five themes.** **Default** (GitHub style), **Dark** for dark-mode chats, **Paper** with warm
+  paper and serif type, **Academic** with typeset-paper styling and three-line tables, and
+  **Accent** in a colourful article style. Pick one above the preview; it is remembered, and the
+  exported image, code highlighting included, follows it.
 - **Sharp output.** Exports at 2x for high-density screens.
 - **Private by design.** No server, no analytics, no CDN. Every dependency, including the math
   fonts, is bundled with the page. Images linked from the Markdown are shown as placeholders
@@ -158,6 +162,17 @@ stored per platform and CI skips them.
    preferring breaks before headings. Each page is copied into an off-screen container and
    exported on its own.
 
+### Adding a theme
+
+1. Create `src/styles/themes/<id>.css`. Scope every rule to `.markdown-body.theme-<id>` and set
+   the `--md-*` and `--syntax-*` colour variables declared at the top of
+   `src/styles/markdown.css`; add rules of your own for anything else, such as fonts.
+2. Import the file in `src/main.ts` next to the other themes.
+3. Add an entry with its id, label, description and swatch colours to `THEMES` in
+   `src/themes.ts`.
+4. Add it to the list at the top of `tests/e2e/themes.spec.ts` and run
+   `npm run test:e2e:update` to create its screenshot baseline.
+
 ### Project structure
 
 ```text
@@ -172,8 +187,10 @@ src/
 ├─ clipboard.ts    # Clipboard read and write, download fallback, file names
 ├─ share.ts        # System share sheet (Web Share API)
 ├─ settings.ts     # Options remembered in local storage
+├─ themes.ts       # The list of Markdown themes
 ├─ paste.ts        # Reading Markdown from paste events
-└─ styles/         # Page layout and the exported image's theme
+└─ styles/         # Page layout (app.css), the exported image (markdown.css, syntax.css)
+                   # and one file per theme in themes/
 tests/
 ├─ unit/           # Vitest
 ├─ e2e/            # Playwright
@@ -182,7 +199,7 @@ tests/
 
 ## Roadmap
 
-- Dark and sepia themes, adjustable width, scale and padding
+- Adjustable width, scale and padding
 - Rich-text paste: convert HTML selections back to Markdown
 - Drafts saved between visits, and opening `.md` files by drag and drop
 - Installable, fully offline PWA

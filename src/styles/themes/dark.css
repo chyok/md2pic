@@ -1,0 +1,31 @@
+/* Dark: GitHub's dark palette, for chats that use a dark background. */
+.markdown-body.theme-dark {
+  --md-fg: #e6edf3;
+  --md-bg: #0d1117;
+  --md-muted: #9198a1;
+  --md-link: #4493f8;
+  --md-border: #3d444d;
+  --md-border-muted: #3d444db3;
+  --md-quote-border: #3d444d;
+  --md-code-bg: #656c7633;
+  --md-pre-bg: #151b23;
+  --md-pre-fg: #e6edf3;
+  --md-table-stripe: #151b23;
+  --md-mark-bg: #bb800926;
+  --md-mark-fg: #e6edf3;
+
+  --syntax-keyword: #ff7b72;
+  --syntax-title: #d2a8ff;
+  --syntax-constant: #79c0ff;
+  --syntax-string: #a5d6ff;
+  --syntax-builtin: #ffa657;
+  --syntax-comment: #8b949e;
+  --syntax-tag: #7ee787;
+  --syntax-bullet: #f2cc60;
+  --syntax-addition: #aff5b4;
+  --syntax-addition-bg: #033a16;
+  --syntax-deletion: #ffdcd7;
+  --syntax-deletion-bg: #67060c;
+
+  color-scheme: dark;
+}

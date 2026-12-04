@@ -1,33 +1,42 @@
+import { DEFAULT_THEME, isThemeId, type ThemeId } from './themes';
+
 /** Preferences remembered between visits. */
 export interface Settings {
   /** Copy the image right after Markdown is pasted. Off by default so the clipboard is kept. */
   autoCopy: boolean;
   /** Show the Markdown editor next to the preview on wide screens. */
   showSource: boolean;
+  /** Look of the rendered Markdown and the exported image. */
+  theme: ThemeId;
 }
 
-export const DEFAULT_SETTINGS: Readonly<Settings> = { autoCopy: false, showSource: true };
+export const DEFAULT_SETTINGS: Readonly<Settings> = {
+  autoCopy: false,
+  showSource: true,
+  theme: DEFAULT_THEME,
+};
 
 const STORAGE_KEY = 'md2pic:settings';
 
-/** Parses stored settings, ignoring unknown keys and values of the wrong type. */
+/** Parses stored settings, ignoring unknown keys and invalid values. */
 export function parseSettings(raw: string | null): Settings {
-  const settings: Settings = { ...DEFAULT_SETTINGS };
-  if (!raw) return settings;
   let stored: unknown;
   try {
-    stored = JSON.parse(raw);
+    stored = raw ? JSON.parse(raw) : null;
   } catch {
-    return settings;
+    stored = null;
   }
-  if (typeof stored !== 'object' || stored === null) return settings;
-  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
-    const value = (stored as Record<string, unknown>)[key];
-    if (typeof value === typeof DEFAULT_SETTINGS[key]) {
-      settings[key] = value as Settings[typeof key];
-    }
-  }
-  return settings;
+  const record: Record<string, unknown> =
+    typeof stored === 'object' && stored !== null && !Array.isArray(stored)
+      ? (stored as Record<string, unknown>)
+      : {};
+  const { autoCopy, showSource, theme } = record;
+  return {
+    autoCopy: typeof autoCopy === 'boolean' ? autoCopy : DEFAULT_SETTINGS.autoCopy,
+    showSource: typeof showSource === 'boolean' ? showSource : DEFAULT_SETTINGS.showSource,
+    // Themes can be renamed or removed, so unknown ones fall back to the default.
+    theme: isThemeId(theme) ? theme : DEFAULT_SETTINGS.theme,
+  };
 }
 
 type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>;
