@@ -20,26 +20,29 @@ without a network.
 
 Answers from ChatGPT, Claude and other assistants are Markdown. Sharing one as an image usually
 means a screenshot that cuts off halfway, or a detour through a Markdown editor. md2pic turns it
-into three steps:
+into two clicks:
 
 1. Click **Copy** under the answer in your assistant.
-2. Open md2pic and press <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> on macOS)
-   anywhere on the page.
-3. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd>), or click
-   **Copy image**, and paste the image wherever you want.
+2. Open md2pic, click **Paste & copy image**, and paste the image wherever you want.
 
-Bookmark the page so it is always one click away.
+Prefer to check the result first? Press <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd>
+on macOS) anywhere on the page to preview it, then click **Copy image** or press
+<kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd>).
 
-On a phone, paste into the editor (or tap **Paste**), check the result on the **Preview** tab,
+On a phone, tap **Paste** (or paste into the editor), check the result on the **Preview** tab,
 and tap **Share image** to send it to a chat app or save it to your photos.
+
+Every screen has one main button for the next step; everything else is in the **⋯** menu.
+Bookmark the page so it is always one click away.
 
 ## Features
 
 - **Paste anywhere.** No need to click into a text box first: a paste replaces the current text.
-  **Paste** and **Paste & copy** read the clipboard with one click, and **Clear** starts over.
-  The source also appears in an editor, so you can fix a typo before exporting.
-- **Your clipboard, your call.** Pasting only renders. Turn on **Options → Copy the image
-  automatically after pasting** to copy in the same step; the choice is remembered.
+  **Paste & copy** reads the clipboard and copies the image in one click, and **Clear** starts
+  over. The source also appears in an editor, so you can fix a typo before exporting.
+- **Your clipboard, your call.** Pressing <kbd>Ctrl</kbd>+<kbd>V</kbd> only renders. Turn on
+  **⋯ → Copy the image automatically after pasting** to copy in the same step; the choice is
+  remembered.
 - **The whole answer, however long.** The image is rendered from the page, not the screen, so
   nothing gets cut off. Content too long for one sharp image can be split into several, breaking
   between sections, and each image can be copied, shared or saved on its own.
@@ -123,7 +126,7 @@ settings, and table and formula fitting.
 
 End-to-end tests (`tests/e2e/`) drive the built site in Chromium, Firefox and WebKit. They paste
 the sample documents in `tests/fixtures/`, export real PNGs and check their size and pixels, and
-cover the Paste, Clear and Options controls, keyboard shortcuts, clipboard and share-sheet
+cover the Paste & copy, Clear and menu controls, keyboard shortcuts, clipboard and share-sheet
 fallbacks, the long-content limits and splitting, the phone layout, layout overflow, offline use,
 and that the page never sends a request to another origin unless you load a remote image. Install the browsers once before
 the first run:
@@ -139,7 +142,7 @@ stored per platform and CI skips them.
 ### How it works
 
 1. A `paste` listener on the document reads `text/plain` from the clipboard event, which needs
-   no permission prompt. The **Paste** buttons use the asynchronous Clipboard API instead.
+   no permission prompt. The **Paste & copy** and **Paste** buttons use the asynchronous Clipboard API instead.
 2. `\(…\)` and `\[…\]` are rewritten to `$…$` and `$$…$$`, skipping code, so the KaTeX plugin
    can render them.
 3. [markdown-it](https://github.com/markdown-it/markdown-it) renders the Markdown with raw HTML

@@ -1,4 +1,13 @@
-import { expect, openApp, pasteMarkdown, sharedFiles, stubShareSheet, test } from './helpers';
+import {
+  expect,
+  openApp,
+  openMenu,
+  pasteMarkdown,
+  sharedFiles,
+  stubClipboardText,
+  stubShareSheet,
+  test,
+} from './helpers';
 
 const FILENAME = /^md2pic-\d{8}-\d{6}\.png$/;
 
@@ -60,11 +69,31 @@ test.describe('phones with a share sheet', () => {
     page.on('download', () => {
       downloaded = true;
     });
-    await page.getByText('Options').click();
-    await page.getByRole('button', { name: 'Copy image' }).click();
+    await openMenu(page);
+    await page.locator('#more').getByRole('button', { name: 'Copy image' }).click();
 
     await expect.poll(() => sharedFiles(page)).toHaveLength(1);
     expect(downloaded).toBe(false);
+  });
+});
+
+test.describe('phones with a share sheet, empty editor', () => {
+  test('Paste is the only main action, then Share image', async ({ page }) => {
+    await stubShareSheet(page);
+    await stubClipboardText(page, { text: '# From the phone' });
+    await openApp(page, { example: false });
+
+    await expect(page.getByRole('button', { name: 'Share image' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Paste & copy image' })).toBeHidden();
+    await page.getByRole('button', { name: 'Paste', exact: true }).click();
+
+    await expect(page.locator('#capture h1')).toHaveText('From the phone');
+    await expect(page.getByRole('tab', { name: 'Preview' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Share image' }).click();
+    await expect.poll(() => sharedFiles(page)).toHaveLength(1);
   });
 });
 

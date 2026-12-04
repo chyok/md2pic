@@ -48,8 +48,25 @@ kbd:empty {
 /* Visibility helpers, driven by body classes and the narrow-screen breakpoint. */
 
 body:not(.prefers-share) .share-only,
-body.prefers-share .copy-only {
+body.prefers-share .copy-only,
+body.is-empty .needs-content {
   display: none !important;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-dots circle {
+  fill: currentColor;
+  stroke: none;
 }
 
 /* Toolbar */
@@ -92,11 +109,6 @@ body.prefers-share .copy-only {
 .actions {
   display: flex;
   flex-shrink: 0;
-  gap: 16px;
-}
-
-.action-group {
-  display: flex;
   align-items: center;
   gap: 8px;
 }
@@ -152,16 +164,37 @@ body[data-busy] .button:disabled {
   background: var(--accent-hover);
 }
 
-.button-ghost {
-  border-color: transparent;
-  background: transparent;
+.button-icon {
+  width: 34px;
+  padding: 0;
   color: var(--muted);
+}
+
+.button-large {
+  height: 42px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--focus);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
 }
 
 /* Options menu */
 
+/* The panel is placed against the toolbar's right edge, so it always fits on screen. */
 .menu {
-  position: relative;
+  position: static;
 }
 
 .menu > summary {
@@ -177,16 +210,22 @@ body[data-busy] .button:disabled {
   color: var(--text);
 }
 
+.menu > summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .menu-panel {
   position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
+  top: calc(100% - 4px);
+  right: 20px;
   z-index: 20;
   display: grid;
-  gap: 4px;
+  gap: 2px;
   width: max-content;
+  min-width: 240px;
   max-width: min(320px, calc(100vw - 24px));
-  padding: 8px;
+  padding: 6px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -212,15 +251,19 @@ body[data-busy] .button:disabled {
   margin: 2px 0 0;
 }
 
-.menu-actions {
+.menu-section {
   display: grid;
   gap: 2px;
+  margin-top: 4px;
   padding-top: 4px;
   border-top: 1px solid var(--border);
 }
 
 .menu-item {
-  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -229,6 +272,13 @@ body[data-busy] .button:disabled {
   font-size: 14px;
   text-align: left;
   cursor: pointer;
+}
+
+.menu-item kbd {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 1;
 }
 
 .menu-item:hover:not(:disabled) {
@@ -240,9 +290,10 @@ body[data-busy] .button:disabled {
   cursor: not-allowed;
 }
 
-/* View tabs, used on narrow screens only */
+/* View tabs and the paste prompt above the editor are used on narrow screens only. */
 
-.view-tabs {
+.view-tabs,
+.source-prompt {
   display: none;
 }
 
@@ -257,6 +308,7 @@ body[data-busy] .button:disabled {
 
 .source-pane {
   display: flex;
+  flex-direction: column;
   min-width: 0;
   border-right: 1px solid var(--border);
   background: var(--surface);
@@ -322,14 +374,14 @@ body:not(.is-empty) .empty-state {
 .empty-state {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 14px;
   max-width: 420px;
-  margin: 12vh auto 0;
+  margin: 14vh auto 0;
   text-align: center;
 }
 
 .empty-title {
-  margin: 0;
+  margin: 0 0 4px;
   font-size: 20px;
   font-weight: 600;
 }
@@ -510,7 +562,8 @@ body:not(.is-empty) .empty-state {
 @media (max-width: 760px) {
   .wide-only,
   .brand-tagline,
-  .button kbd {
+  .button kbd,
+  .menu-item kbd {
     display: none !important;
   }
 
@@ -520,14 +573,43 @@ body:not(.is-empty) .empty-state {
     padding-top: env(safe-area-inset-top);
   }
 
-  .actions,
-  .action-group {
-    gap: 6px;
-  }
-
   .button {
     height: 36px;
-    padding: 0 11px;
+    padding: 0 12px;
+  }
+
+  .button-icon {
+    width: 36px;
+    padding: 0;
+  }
+
+  .menu-panel {
+    right: 12px;
+  }
+
+  .button-large {
+    height: 44px;
+  }
+
+  .menu-item {
+    padding: 12px 8px;
+  }
+
+  body.is-empty .view-tabs {
+    display: none;
+  }
+
+  body.is-empty .source-pane {
+    min-height: calc(100dvh - var(--toolbar-height));
+  }
+
+  body.is-empty .source-prompt {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 28px 16px 20px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
   }
 
   .view-tabs {
@@ -585,9 +667,9 @@ body:not(.is-empty) .empty-state {
     overflow: visible;
   }
 
+  /* The paste prompt above the editor takes the place of the empty preview. */
   .empty-state {
-    margin-top: 8vh;
-    padding: 0 12px;
+    display: none;
   }
 
   /*

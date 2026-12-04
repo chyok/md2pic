@@ -2,10 +2,12 @@ import type { Page } from '@playwright/test';
 import {
   analyzePng,
   captureHeight,
+  chooseFromMenu,
   downloadBuffer,
   expect,
   longMarkdown,
   openApp,
+  openMenu,
   pasteMarkdown,
   pngInfo,
   readFixture,
@@ -21,7 +23,7 @@ test.describe('download', () => {
     const height = await captureHeight(page);
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Download PNG/ }).click();
+    await chooseFromMenu(page, /Download PNG/);
     const download = await downloadPromise;
 
     expect(download.suggestedFilename()).toMatch(FILENAME);
@@ -60,7 +62,7 @@ test.describe('download', () => {
     });
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Download PNG/ }).click();
+    await chooseFromMenu(page, /Download PNG/);
     await downloadPromise;
 
     await expect(page.locator('#copy')).toBeEnabled();
@@ -121,7 +123,7 @@ test.describe('copy to clipboard', () => {
   });
   test('automatic copy, when turned on, copies right after a paste', async ({ page }) => {
     await openApp(page, { example: false });
-    await page.getByText('Options').click();
+    await openMenu(page);
     await page.getByLabel('Copy the image automatically after pasting').check();
     await page.locator('.empty-title').click();
 
@@ -142,7 +144,7 @@ test.describe('copy to clipboard', () => {
   test('Paste & copy turns the clipboard text into an image', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => navigator.clipboard.writeText('# From the clipboard\n\nText'));
-    await page.getByRole('button', { name: 'Paste & copy' }).click();
+    await chooseFromMenu(page, 'Paste & copy');
 
     await expect(page.locator('#capture h1')).toHaveText('From the clipboard');
     await expect(page.locator('#copy .button-label')).toHaveText('Copied ✓');
@@ -202,7 +204,7 @@ test.describe('long content', () => {
     expect(height).toBeLessThan(16_500);
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Download PNG/ }).click();
+    await chooseFromMenu(page, /Download PNG/);
     const buffer = await downloadBuffer(await downloadPromise);
     const info = pngInfo(buffer);
 
@@ -236,7 +238,7 @@ test.describe('long content', () => {
     page.on('download', () => {
       downloaded = true;
     });
-    await page.getByRole('button', { name: /Download PNG/ }).click();
+    await chooseFromMenu(page, /Download PNG/);
     await expect(page.locator('#toast-text')).toHaveText(
       'This content is too long for one image in this browser.',
     );

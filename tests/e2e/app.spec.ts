@@ -1,8 +1,10 @@
 import {
   captureHeight,
+  chooseFromMenu,
   downloadBuffer,
   expect,
   openApp,
+  openMenu,
   pasteMarkdown,
   pngInfo,
   readFixture,
@@ -11,25 +13,38 @@ import {
 } from './helpers';
 
 test.describe('first load', () => {
-  test('starts with an empty editor and an empty-state hint', async ({ page }) => {
+  test('starts empty, with one main action', async ({ page }) => {
     await openApp(page, { example: false });
     await expect(page).toHaveTitle(/md2pic/);
     await expect(page.locator('#source')).toHaveValue('');
     await expect(page.locator('#empty-state')).toBeVisible();
-    await expect(page.locator('#empty-state')).toContainText('Paste Markdown anywhere');
+    await expect(page.locator('#empty-state')).toContainText('Paste Markdown, get an image');
     await expect(page.locator('#capture')).toBeHidden();
+    await expect(page.locator('.button-primary:visible')).toHaveText(['Paste & copy image']);
   });
 
-  test('export buttons and Clear are disabled until there is content', async ({ page }) => {
+  test('export actions appear once there is something to export', async ({ page }) => {
     await openApp(page, { example: false });
-    await expect(page.locator('#copy')).toBeDisabled();
-    await expect(page.locator('#download')).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Clear' })).toBeDisabled();
+    await expect(page.locator('#copy')).toBeHidden();
+    await openMenu(page);
+    await expect(page.locator('#more').getByRole('button')).toHaveText(['Paste & copy']);
 
     await pasteMarkdown(page, '# Ready');
-    await expect(page.locator('#copy')).toBeEnabled();
-    await expect(page.locator('#download')).toBeEnabled();
-    await expect(page.getByRole('button', { name: 'Clear' })).toBeEnabled();
+    await expect(page.locator('.button-primary:visible')).toHaveText(['Copy image']);
+    await openMenu(page);
+    await expect(page.locator('#more').getByRole('button')).toHaveText([
+      'Paste & copy',
+      /Download PNG/,
+      'Clear',
+    ]);
+  });
+
+  test('the hint explains what the keyboard shortcut does', async ({ page }) => {
+    await openApp(page, { example: false });
+    await expect(page.locator('#paste-hint')).toHaveText(/to paste and preview first\.$/);
+    await openMenu(page);
+    await page.getByLabel('Copy the image automatically after pasting').check();
+    await expect(page.locator('#paste-hint')).toHaveText(/anywhere on the page\.$/);
   });
 
   test('the example is only loaded on request', async ({ page }) => {
@@ -43,7 +58,7 @@ test.describe('first load', () => {
   test('labels shortcuts for the current platform', async ({ page }) => {
     await openApp(page, { example: false });
     const isMac = await page.evaluate(() => navigator.userAgent.includes('Mac'));
-    await expect(page.locator('#copy kbd')).toHaveText(isMac ? '⌘↵' : 'Ctrl+↵');
+    await expect(page.locator('#download kbd')).toHaveText(isMac ? '⌘S' : 'Ctrl+S');
     await expect(page.locator('#copy')).toHaveAttribute(
       'title',
       isMac ? 'Copy image (⌘Enter)' : 'Copy image (Ctrl+Enter)',
@@ -93,39 +108,47 @@ test.describe('pasting on the page', () => {
   });
 });
 
-test.describe('Paste and Clear buttons', () => {
-  test('Paste replaces the text with the clipboard', async ({ page }) => {
+test.describe('Paste & copy and Clear', () => {
+  test('the main button pastes the clipboard', async ({ page }) => {
     await stubClipboardText(page, { text: '# From the clipboard\r\n\r\nBody' });
-    await openApp(page);
-    await page.getByRole('button', { name: 'Paste', exact: true }).click();
+    await openApp(page, { example: false });
+    await page.getByRole('button', { name: 'Paste & copy image' }).click();
     await expect(page.locator('#capture h1')).toHaveText('From the clipboard');
     await expect(page.locator('#source')).toHaveValue('# From the clipboard\n\nBody');
   });
 
-  test('Paste explains what to do when the clipboard cannot be read', async ({ page }) => {
+  test('the menu replaces existing text with the clipboard', async ({ page }) => {
+    await stubClipboardText(page, { text: '# Replaced' });
+    await openApp(page);
+    await chooseFromMenu(page, 'Paste & copy');
+    await expect(page.locator('#capture h1')).toHaveText('Replaced');
+    await expect(page.locator('#more .menu-panel')).toBeHidden();
+  });
+
+  test('explains what to do when the clipboard cannot be read', async ({ page }) => {
     await stubClipboardText(page, { error: 'Denied' });
     await openApp(page);
-    await page.getByRole('button', { name: 'Paste', exact: true }).click();
+    await chooseFromMenu(page, 'Paste & copy');
     await expect(page.locator('#toast')).toContainText('Could not read the clipboard. Press');
     await expect(page.locator('#toast')).toHaveAttribute('data-tone', 'error');
     await expect(page.locator('#capture h1')).toHaveText('Welcome to md2pic');
   });
 
-  test('Paste reports an empty clipboard', async ({ page }) => {
+  test('reports an empty clipboard', async ({ page }) => {
     await stubClipboardText(page, { text: '   ' });
     await openApp(page);
-    await page.getByRole('button', { name: 'Paste', exact: true }).click();
+    await chooseFromMenu(page, 'Paste & copy');
     await expect(page.locator('#toast')).toHaveText('The clipboard has no text to paste.');
     await expect(page.locator('#capture h1')).toHaveText('Welcome to md2pic');
   });
 
   test('Clear empties the editor and focuses it', async ({ page }) => {
     await openApp(page);
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await chooseFromMenu(page, 'Clear');
     await expect(page.locator('#source')).toHaveValue('');
     await expect(page.locator('#source')).toBeFocused();
     await expect(page.locator('#empty-state')).toBeVisible();
-    await expect(page.locator('#copy')).toBeDisabled();
+    await expect(page.locator('#copy')).toBeHidden();
   });
 });
 
@@ -170,34 +193,42 @@ test.describe('options', () => {
     await openApp(page, { example: false });
     const autoCopy = page.getByLabel('Copy the image automatically after pasting');
 
-    await page.getByText('Options').click();
+    await openMenu(page);
     await expect(autoCopy).not.toBeChecked();
     await autoCopy.check();
 
     await page.reload();
-    await page.getByText('Options').click();
+    await openMenu(page);
     await expect(autoCopy).toBeChecked();
   });
 
   test('the source pane can be hidden, and that is remembered', async ({ page }) => {
     await openApp(page);
-    await page.getByText('Options').click();
+    await openMenu(page);
     await page.getByLabel('Show the Markdown source').uncheck();
     await expect(page.locator('#source')).toBeHidden();
 
     await page.reload();
     await expect(page.locator('#source')).toBeHidden();
-    await page.getByText('Options').click();
+    await openMenu(page);
     await page.getByLabel('Show the Markdown source').check();
     await expect(page.locator('#source')).toBeVisible();
   });
 
   test('the menu closes when clicking elsewhere', async ({ page }) => {
     await openApp(page);
-    await page.getByText('Options').click();
+    await openMenu(page);
     await expect(page.getByLabel('Show the Markdown source')).toBeVisible();
     await page.locator('#source').click();
     await expect(page.getByLabel('Show the Markdown source')).toBeHidden();
+  });
+
+  test('Escape closes the menu', async ({ page }) => {
+    await openApp(page);
+    await openMenu(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#more .menu-panel')).toBeHidden();
+    await expect(page.getByTitle('More actions')).toBeFocused();
   });
 });
 
@@ -230,12 +261,15 @@ test.describe('layout', () => {
 test.describe('phone layout', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('opens on the editor, with the preview one tap away', async ({ page }) => {
+  test('opens on the editor with one paste button above it', async ({ page }) => {
     await openApp(page, { example: false });
-    await expect(page.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.button-primary:visible')).toHaveText(['Paste & copy image']);
+    await expect(page.getByRole('tab', { name: 'Edit' })).toBeHidden();
+    const prompt = await page.getByRole('button', { name: 'Paste & copy image' }).boundingBox();
     const editor = await page.locator('#source').boundingBox();
-    expect(editor?.y ?? 1000).toBeLessThan(150);
-    expect(editor?.height ?? 0).toBeGreaterThan(500);
+    expect(prompt?.y ?? 1000).toBeLessThan(120);
+    expect(editor?.y ?? 1000).toBeLessThan(260);
+    expect((editor?.y ?? 0) + (editor?.height ?? 0)).toBeGreaterThanOrEqual(843);
     await expect(page.locator('#preview-pane')).not.toBeInViewport();
   });
 
@@ -265,8 +299,7 @@ test.describe('phone layout', () => {
     await page.getByRole('tab', { name: 'Edit' }).click();
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByText('Options').click();
-    await page.getByRole('button', { name: 'Download PNG' }).click();
+    await chooseFromMenu(page, 'Download PNG');
     const info = pngInfo(await downloadBuffer(await downloadPromise));
     expect(info.width).toBe(1440);
   });

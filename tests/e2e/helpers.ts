@@ -61,12 +61,24 @@ export async function openApp(page: Page, { example = true } = {}): Promise<void
   await page.goto('./');
   await expect(page.locator('#source')).toBeAttached();
   if (example) {
-    // On phones the editor shows first and the example button lives on the Preview tab.
-    const previewTab = page.getByRole('tab', { name: 'Preview' });
-    if (await previewTab.isVisible()) await previewTab.click();
     await page.getByRole('button', { name: 'Show an example' }).click();
     await expect(page.locator('#capture h1')).toBeVisible();
   }
+}
+
+/** Opens the toolbar's More actions menu. */
+export async function openMenu(page: Page): Promise<void> {
+  const menu = page.locator('#more');
+  if (!(await menu.evaluate((node: HTMLDetailsElement) => node.open))) {
+    await page.getByTitle('More actions').click();
+  }
+  await expect(menu.locator('.menu-panel')).toBeVisible();
+}
+
+/** Runs an action from the More actions menu. */
+export async function chooseFromMenu(page: Page, name: string | RegExp): Promise<void> {
+  await openMenu(page);
+  await page.locator('#more').getByRole('button', { name }).click();
 }
 
 /** Replaces `navigator.clipboard.readText` before the page loads. */

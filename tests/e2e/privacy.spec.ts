@@ -1,4 +1,5 @@
 import {
+  chooseFromMenu,
   downloadBuffer,
   expect,
   FIXTURES,
@@ -31,7 +32,7 @@ test('no request ever leaves the local origin', async ({ page, baseURL }) => {
   }
 
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Download PNG/ }).click();
+  await chooseFromMenu(page, /Download PNG/);
   await downloadPromise;
 
   expect(external).toEqual([]);
@@ -44,7 +45,7 @@ test('the page works offline once loaded', async ({ page, context }) => {
   await expect(page.locator('#capture .katex').first()).toBeVisible();
 
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Download PNG/ }).click();
+  await chooseFromMenu(page, /Download PNG/);
   expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
   await context.setOffline(false);
 });
@@ -66,7 +67,7 @@ test.describe('remote images', () => {
     await pasteMarkdown(page, `# Chart\n\n![Chart](${IMAGE})`);
 
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Download PNG/ }).click();
+    await chooseFromMenu(page, /Download PNG/);
     expect(pngInfo(await downloadBuffer(await downloadPromise)).width).toBe(1440);
     expect(requested).toEqual([]);
 

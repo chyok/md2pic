@@ -21,37 +21,32 @@
       </div>
 
       <div class="actions">
-        <div class="action-group" role="group" aria-label="Input">
-          <button
-            class="button"
-            type="button"
-            data-action="paste"
-            title="Replace the text with the clipboard"
-          >
-            Paste
-          </button>
-          <button
-            class="button wide-only"
-            type="button"
-            data-action="paste-copy"
-            title="Replace the text with the clipboard and copy the image"
-          >
-            Paste &amp; copy
-          </button>
-          <button
-            class="button button-ghost"
-            type="button"
-            data-action="clear"
-            title="Clear the text"
-          >
-            Clear
-          </button>
-        </div>
-
-        <div class="action-group" role="group" aria-label="Output">
-          <details class="menu" id="options">
-            <summary class="button button-ghost" aria-label="Options">Options</summary>
-            <div class="menu-panel">
+        <details class="menu" id="more">
+          <summary class="button button-icon" aria-label="More actions" title="More actions">
+            <svg class="icon icon-dots" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="3" cy="8" r="1.5" />
+              <circle cx="8" cy="8" r="1.5" />
+              <circle cx="13" cy="8" r="1.5" />
+            </svg>
+          </summary>
+          <div class="menu-panel">
+            <button class="menu-item copy-only" type="button" data-action="paste-copy">
+              Paste &amp; copy
+            </button>
+            <button class="menu-item share-only" type="button" data-action="paste">Paste</button>
+            <button class="menu-item share-only needs-content" type="button" data-action="copy">
+              Copy image
+            </button>
+            <button
+              class="menu-item needs-content"
+              type="button"
+              data-action="download"
+              id="download"
+            >
+              Download PNG <kbd data-shortcut="S"></kbd>
+            </button>
+            <button class="menu-item needs-content" type="button" data-action="clear">Clear</button>
+            <div class="menu-section">
               <label class="menu-check">
                 <input type="checkbox" id="auto-copy" />
                 <span>Copy the image automatically after pasting</span>
@@ -60,37 +55,36 @@
                 <input type="checkbox" id="show-source" checked />
                 <span>Show the Markdown source</span>
               </label>
-              <div class="menu-actions narrow-only">
-                <button class="menu-item" type="button" data-action="paste-copy">
-                  Paste &amp; copy
-                </button>
-                <button class="menu-item share-only" type="button" data-action="copy">
-                  Copy image
-                </button>
-                <button class="menu-item" type="button" data-action="download">Download PNG</button>
-              </div>
             </div>
-          </details>
-          <button class="button wide-only" type="button" data-action="download" id="download">
-            Download PNG <kbd data-shortcut="S"></kbd>
-          </button>
-          <button
-            class="button button-primary copy-only"
-            type="button"
-            data-action="copy"
-            id="copy"
-          >
-            <span class="button-label">Copy image</span> <kbd data-shortcut="Enter"></kbd>
-          </button>
-          <button
-            class="button button-primary share-only"
-            type="button"
-            data-action="share"
-            id="share"
-          >
-            Share image
-          </button>
-        </div>
+          </div>
+        </details>
+        <button
+          class="button button-primary copy-only needs-content"
+          type="button"
+          data-action="copy"
+          id="copy"
+        >
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+            <path
+              d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"
+            />
+          </svg>
+          <span class="button-label">Copy image</span>
+        </button>
+        <button
+          class="button button-primary share-only needs-content"
+          type="button"
+          data-action="share"
+          id="share"
+        >
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 10V1.5M5 4.5l3-3 3 3M4.5 7H3.5A1 1 0 0 0 2.5 8v5.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1"
+            />
+          </svg>
+          Share image
+        </button>
       </div>
     </header>
 
@@ -117,6 +111,28 @@
 
     <main class="workspace">
       <section class="source-pane" id="source-pane" aria-label="Markdown source">
+        <div class="source-prompt narrow-only">
+          <button
+            class="button button-primary button-large copy-only"
+            type="button"
+            data-action="paste-copy"
+          >
+            Paste &amp; copy image
+          </button>
+          <button
+            class="button button-primary button-large share-only"
+            type="button"
+            data-action="paste"
+          >
+            Paste
+          </button>
+          <p class="empty-hint">
+            Or type below.
+            <button class="link-button" type="button" data-action="load-example">
+              Show an example
+            </button>
+          </p>
+        </div>
         <textarea
           id="source"
           spellcheck="false"
@@ -129,11 +145,25 @@
 
       <section class="preview-pane" id="preview-pane" aria-label="Preview">
         <div class="empty-state screen-only" id="empty-state">
-          <p class="empty-title">Paste Markdown anywhere on this page</p>
-          <p class="empty-hint">
-            Press <kbd data-shortcut="V"></kbd> or use <strong>Paste</strong>, then copy the image.
-          </p>
-          <button class="button" type="button" data-action="load-example">Show an example</button>
+          <p class="empty-title">Paste Markdown, get an image</p>
+          <button
+            class="button button-primary button-large copy-only"
+            type="button"
+            data-action="paste-copy"
+          >
+            Paste &amp; copy image
+          </button>
+          <button
+            class="button button-primary button-large share-only"
+            type="button"
+            data-action="paste"
+          >
+            Paste
+          </button>
+          <p class="empty-hint" id="paste-hint"></p>
+          <button class="link-button" type="button" data-action="load-example">
+            Show an example
+          </button>
         </div>
 
         <div class="split-notice" id="split-notice" hidden>
@@ -155,7 +185,7 @@
     <dialog id="pages-dialog" class="pages-dialog" aria-labelledby="pages-title">
       <header class="pages-header">
         <h2 id="pages-title">Images</h2>
-        <button class="button button-ghost" type="button" data-action="close-pages">Close</button>
+        <button class="button" type="button" data-action="close-pages">Close</button>
       </header>
       <p class="pages-status" id="pages-status" role="status"></p>
       <ol class="pages-list" id="pages-list"></ol>

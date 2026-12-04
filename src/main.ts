@@ -56,10 +56,10 @@ const sourcePane = requireElement('source-pane', HTMLElement);
 const previewPane = requireElement('preview-pane', HTMLElement);
 const copyButton = requireElement('copy', HTMLButtonElement);
 const copyLabel = copyButton.querySelector<HTMLElement>('.button-label') ?? copyButton;
-const downloadButton = requireElement('download', HTMLButtonElement);
 const tabEdit = requireElement('tab-edit', HTMLButtonElement);
 const tabPreview = requireElement('tab-preview', HTMLButtonElement);
-const options = requireElement('options', HTMLDetailsElement);
+const menu = requireElement('more', HTMLDetailsElement);
+const pasteHint = requireElement('paste-hint', HTMLElement);
 const autoCopyInput = requireElement('auto-copy', HTMLInputElement);
 const showSourceInput = requireElement('show-source', HTMLInputElement);
 const splitNotice = requireElement('split-notice', HTMLElement);
@@ -566,6 +566,11 @@ function onSourceInput(event: Event): void {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && menu.open) {
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+    return;
+  }
   // Accept either modifier so the shortcuts also work with remapped keyboards.
   const modifier = event.metaKey || event.ctrlKey;
   if (!modifier || event.altKey || event.shiftKey) return;
@@ -624,6 +629,11 @@ function hideToast(): void {
 
 function applySettings(): void {
   autoCopyInput.checked = settings.autoCopy;
+  pasteHint.textContent = sharing
+    ? 'Or type in the editor.'
+    : settings.autoCopy
+      ? `Or press ${shortcutPrefix}V anywhere on the page.`
+      : `Or press ${shortcutPrefix}V to paste and preview first.`;
   showSourceInput.checked = settings.showSource;
   document.body.classList.toggle('source-hidden', !settings.showSource);
   updatePaper();
@@ -635,7 +645,6 @@ function labelShortcuts(): void {
     element.textContent = `${shortcutPrefix}${key === 'Enter' ? '↵' : key}`;
   }
   copyButton.title = `Copy image (${shortcutPrefix}Enter)`;
-  downloadButton.title = `Download PNG (${shortcutPrefix}S)`;
 }
 
 const ACTIONS: Record<string, (button: HTMLButtonElement) => void> = {
@@ -679,12 +688,12 @@ const ACTIONS: Record<string, (button: HTMLButtonElement) => void> = {
 
 function onClick(event: MouseEvent): void {
   const target = event.target instanceof Element ? event.target : null;
-  if (!target?.closest('#options')) options.open = false;
+  if (!target?.closest('#more')) menu.open = false;
 
   const button = target?.closest<HTMLButtonElement>('button[data-action]');
   const run = button?.dataset.action ? ACTIONS[button.dataset.action] : undefined;
   if (!button || !run || button.disabled) return;
-  if (button.closest('#options')) options.open = false;
+  if (button.closest('#more')) menu.open = false;
   run(button);
 }
 
@@ -714,6 +723,7 @@ pagesDialog.addEventListener('close', releasePages);
 autoCopyInput.addEventListener('change', () => {
   settings.autoCopy = autoCopyInput.checked;
   saveSettings(settings);
+  applySettings();
 });
 showSourceInput.addEventListener('change', () => {
   settings.showSource = showSourceInput.checked;
